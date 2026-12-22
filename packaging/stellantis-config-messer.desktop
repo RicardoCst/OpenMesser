@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Stellantis Config Messer
-Comment=Read and write PSA/Stellantis ECU configuration zones (Arduino CAN cable)
-Exec=stellantis-config-messer
-Icon=stellantis-config-messer
-Categories=Utility;Development;
-Terminal=false

@@ -1,19 +1,21 @@
 # build artifacts / generated / local data
 *.exe
-zones.json
+build/
 backup/
 maps_src/
-tools/
 *.user
-# Local Diagbox-ripped data (proprietary, never publish)
-diagbox_overlay.json
-
-# local settings
 *.ini
+*.omsession
+# only the tools that make the open packs belong to the project
+tools/*
+!tools/mk_packs.py
+!tools/vin_codes.py
+# data taken from Diagbox (proprietary) and packs for one's own car: never publish
+packs/private/
+car-1007.json
+diagbox_overlay.json
 bsi2004_diagbox.json
-# Diagbox-ripped / local data (proprietary or per-user, never publish)
-can2004-zones.json
 diagbox_dtc_ripped.json
+can2004-zones.json
 van-zones.json
 zones_v1_kasin.json
-build/

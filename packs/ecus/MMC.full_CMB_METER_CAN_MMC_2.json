@@ -1,0 +1,1 @@
+{"id":"MMC.full_CMB_METER_CAN_MMC_2","source":"PSA-RE (Apache-2.0)","sets":[],"recs":[[{"n":"Hw part number","b":10,"l":8,"k":"a"}],[{"n":"Vehicle mileage","l":3,"k":"n","u":"km"}]],"var":[{"name":"S3_S4_V1","parts":["3831303042343436"],"use":{"1A:87":0,"CD":1}}],"live":["CD"],"ident":[],"names":{"CD":"Vehicle mileage"},"codes":{}}

@@ -1,145 +1,120 @@
 # OpenMesser
 
-OpenMesser reads and writes the configuration of the control units (ECUs) in Peugeot,
-Citroën, DS and PSA-platform Opel cars. It shows settings as named switches and lists instead
-of raw hex, and it also reads and clears fault codes.
+OpenMesser reads the control units (ECUs) of Peugeot, Citroën, DS and PSA-platform Opel cars: fault codes, live
+values and settings, with names instead of raw hex. With an Arduino cable it can also change settings.
 
 > **OpenMesser is an independent fork of
 > [Stellantis Config Messer](https://github.com/plagu-fin/stellantis-config-messer) by
-> [plagu-fin](https://github.com/plagu-fin).** It is not the official version. The application
-> is plagu-fin's work, and the credit for it belongs there.
+> [plagu-fin](https://github.com/plagu-fin).** It is not the official version. The application it is built on is
+> plagu-fin's work, and the credit for that belongs there.
 
-**Status:** forked in December 2026 from upstream commit `578417c` (after v2.0.1). The code here
-is still the original app, and only this README has changed. OpenMesser's own work is listed under
-[In development](#in-development). The app still calls itself "Stellantis Config Messer" in its
-window, file names and folders.
-
-![The app in Demo mode, showing settings of a BSI body computer](screenshot.png)
-
-## In development
-
-These changes exist in OpenMesser's development builds. **Their code is not in this repository
-yet**, so building from here gives you the original app without them.
-
-- **J2534 adapters on Windows**, such as the CHIPSOFT J2534 Pro. Read-only: writes, unlocking,
-  resets and fault clearing are refused before they reach the car.
-- **Peugeot 1007 (full CAN, 2006–2009)**: its BSI, sliding doors, engines, gearbox, brakes, airbags,
-  displays and more, read-only.
-- **Central locking window**: live values and a guided test for a car that locks itself again
-  after being unlocked.
-- **Sliding door window**: live values and a guided door test.
-- **Better 2004-era BSI support**: setting names from PSA-RE at their correct positions, and
-  mapped settings decoded with the BSI's own table.
-- **2004-era modules read correctly**: the right session command, and fault codes in modules that
-  send two bytes per code instead of three.
-- **Faster and safer**: quicker Arduino detection and reading, unwritten changes kept while you
-  search, and a rollback that no longer skips zones that failed their check.
-- **Code split up**: the single 5,900-line source file is now one file per area.
-
-## What you need
-
-- **To look around:** nothing but a computer. *Demo* mode shows the modules and settings
-  without a car.
-- **To talk to a car:** an Arduino Uno with an MCP2515 CAN shield, flashed with
-  [arduino-psa-diag](https://github.com/ludwig-v/arduino-psa-diag) (115200 baud), and an OBD
-  connection to the car's diagnostic CAN pins (3/8 on older PSA cars, 6/14 on newer ones).
-
-The Arduino cable is the only car interface in this code. Diagbox VCI, J2534 and ELM327
-adapters are **not** supported here yet.
+![A full scan in Demo mode, with an invented Peugeot 207](docs/full-scan.png)
 
 ## What it does
 
-**Read**
-- Lists only the ECUs that answer when you connect, and shows the VIN.
-- Reads every known setting of an ECU in one go, and can scan for ones that aren't in the map.
-- Searches settings by name, in one ECU or across all of them.
-- Reads and clears fault codes, with descriptions where they are known.
+- **Recognises the car.** On connecting it reads the VIN and the body computer's part number and loads the right
+  list of control units. 84 models are known, 58 of them by their VIN.
+- **Full scan.** One button asks every unit for its fault codes and writes a report in plain language, with the
+  important things first and the raw answers below.
+- **Live values and graphs.** Up to 8 values of different units at once: battery voltage, temperatures, switches.
+  Save them for Excel or as a picture.
+- **Sessions.** Every connection is saved with each question, answer and time. Replay one without the car, see what
+  changed after a repair, or make a copy without the VIN to share.
+- **Car packs.** What the program knows about a car is in data files. You can add a car without changing the program:
+  see [PACKS.md](PACKS.md).
+- **Special windows** for the 2004 body computer's central locking (for a car that locks itself again) and the
+  Peugeot 1007's sliding doors.
+- **Settings.** Read all settings of a unit, search them, back them up and compare backups. With an Arduino cable:
+  write them, with a backup before and a check after each write.
 
-**Write**
-- Unlocks the ECU automatically where its key is known.
-- Saves a backup before each write and checks the result afterwards.
-- Restores a backup after showing what differs from the car.
+![Live graphs in Demo mode](docs/graphs.png)
 
-**Compare and keep**
-- Backs up the whole car, compares two backups, and exports a configuration as text.
+## How far to trust it
 
-The interface is in English and Finnish.
+**Only one car was used for testing: a 2009 Peugeot 1007, on Windows with a CHIPSOFT J2534 Pro, and with an
+earlier version.** Version 14 was tested with invented cars of all 84 models and with the log of that 1007, not yet
+connected to a car.
 
-## Supported ECUs
+- The names and scales come from [PSA-RE](https://github.com/prototux/PSA-RE) and
+  [PyPSADiag](https://github.com/Barracuda09/PyPSADiag). They are made by volunteers and can be wrong for your car.
+- When a part number isn't in the data, the program says so and uses the most general description.
+- Not covered: cars before about 2004 that don't use CAN for diagnostics, cars on Fiat's platforms, and most units of the newest cars.
+- Cars built with Toyota or Mitsubishi (107, C1, Aygo, 4007, 4008, iOn) need pins 6/14 of the plug.
 
-The included `zones.json` describes 14 modules:
+## What you need
 
-| Generation | Modules |
-|---|---|
-| Newer cars (UDS) | BSI2010 body computer, ABS/ESP, instrument cluster, electric VCU, parking aid, power steering, front radar, camera, RCC/NAC infotainment |
-| 2004–2010 cars (KWP2000 over CAN) | BSI2004 body computer, RD4 radio, climate control, parking aid, BSM engine fusebox |
+- **To look around:** nothing but a computer. *Demo* invents a car of the model you pick.
+- **Windows:** a J2534 adapter that can reach pins 3/8 (tested: CHIPSOFT J2534 Pro), or the Arduino cable below.
+  **J2534 is read-only**: writing, unlocking, resets and clearing codes are refused before they reach the car.
+- **Windows or Linux:** an Arduino Uno with an MCP2515 CAN shield and
+  [arduino-psa-diag](https://github.com/ludwig-v/arduino-psa-diag) (115200 baud).
+- PSA's own diagnostic wires are on pins 3/8 of the plug, the engine's standard OBD values on 6/14.
 
-A module being listed doesn't mean every version of it has been tested. For more, run
-`build-zones.ps1` in PowerShell 7. It downloads the current maps from
-[PyPSADiag](https://github.com/Barracuda09/PyPSADiag) and builds new `zones.json` and
-`dtc.json` files. It replaces the included ones, so keep a copy.
+## Build
 
-For 2004-era body computers, the *Tools* menu also has **Classic BSI (2004)** and **Build mapped
-zones (35 table)**, which use open layouts from [PSA-RE](https://github.com/prototux/PSA-RE).
-
-## Build and run on Linux
-
-OpenMesser has no downloads of its own yet. Build it from source:
+Linux:
 
 ```bash
 sudo apt install mono-devel libgdiplus
 git clone https://github.com/RicardoCst/OpenMesser.git
 cd OpenMesser
 ./build-linux.sh
-mono build/StellantisConfigMesser.exe
+mono build/OpenMesser.exe
 ```
 
-Ready-made AppImages of the original app are on the
-[upstream releases page](https://github.com/plagu-fin/stellantis-config-messer/releases).
+Windows version, built on Linux. The reference assemblies are in the NuGet package
+`Microsoft.NETFramework.ReferenceAssemblies.net40`:
 
-According to upstream, the source also compiles on Windows with the .NET Framework `csc.exe`.
-This fork has not tested that.
+```bash
+./build-windows.sh <package>/build/.NETFramework/v4.0 OpenMesser.exe
+```
 
-### If the Arduino isn't found
+Put the `.json` files and the `packs` folder next to the exe. It needs .NET Framework 4, which Windows 10 and 11 have.
 
-- Allow your user to open serial ports, then log out and back in:
-  `sudo usermod -aG dialout $USER`
+Checks that need no car: `xvfb-run ./run-tests.sh`
+
+### If the Arduino isn't found on Linux
+
+- Allow your user to open serial ports, then log out and back in: `sudo usermod -aG dialout $USER`
 - On Ubuntu and Mint, `brltty` can take over CH340 clones: `sudo apt remove brltty`
 - `ModemManager` can hold a newly plugged-in port for a few seconds. Wait, then connect.
 
-## Where your files are (Linux)
+## Where your files are
 
-| What | Where |
-|---|---|
-| Settings | `~/.config/stellantis-config-messer/StellantisConfigMesser.ini` |
-| Backups and logs | `~/.local/share/stellantis-config-messer/` |
+| | Windows | Linux |
+|---|---|---|
+| Backups, sessions, reports, graphs | `Documents\OpenMesser` | `~/.local/share/openmesser` |
 
-Backups are sorted into folders named after the car's **VIN**. Remove the VIN before you share
-backups or logs in public.
+Backups made with Stellantis Config Messer are copied over at the first start; the originals stay.
+
+**Sessions, backups and logs hold your VIN.** Before you put a session online, use *Tools > Sessions > Copy without
+VIN*, and look through the copy: it still shows the model, part numbers, fault codes and dates.
+
+## For developers
+
+The reading, recognising, comparing and drawing is in classes without windows (`CarPack.cs`, `Cars.cs`,
+`CarReader.cs`, `CarReport.cs`, `Sessions.cs`, `Graphs.cs`), the windows are in `UI/`, the cables in `Transports/`.
+Two maps of settings, `zones.json` and `dtc.json`, can be made again with `build-zones.ps1` (PowerShell 7). That
+replaces the included ones, so keep a copy.
 
 ## ⚠️ Disclaimer
 
-Changing ECU configuration can misconfigure a module or, in rare cases, make it unusable. It can
-also enable features the car has no hardware for. **Use this entirely at your own risk**, on a
-vehicle you own, with a stable power supply, and keep the automatic backups. The authors take no
-responsibility for any damage.
-
-This project is not affiliated with or endorsed by Stellantis or PSA.
+Changing settings can misconfigure a control unit or, in rare cases, make it unusable. **Use this entirely at your
+own risk**, on a vehicle you own, with a stable power supply, and keep the automatic backups. The authors take no
+responsibility for any damage. This project is not affiliated with or endorsed by Stellantis or PSA.
 
 ## Credits
 
-- **[plagu-fin/stellantis-config-messer](https://github.com/plagu-fin/stellantis-config-messer)**:
-  the original application. You can
-  [support its author](https://www.buymeacoffee.com/plagufin).
-- **[Barracuda09/PyPSADiag](https://github.com/Barracuda09/PyPSADiag)**: setting maps, fault-code
-  descriptions and overall reference (GPL).
-- **[ludwig-v/arduino-psa-diag](https://github.com/ludwig-v/arduino-psa-diag)**: the Arduino
-  firmware, and ECU zone and key documentation.
-- **[ludwig-v/psa-seedkey-algorithm](https://github.com/ludwig-v/psa-seedkey-algorithm)**: the
-  seed/key algorithm and ECU key list.
-- **[prototux/PSA-RE](https://github.com/prototux/PSA-RE)**: the seed/key algorithm source and
-  constants, and the open 2004-era BSI layouts.
+- **[plagu-fin/stellantis-config-messer](https://github.com/plagu-fin/stellantis-config-messer)**: the original
+  application. You can [support its author](https://www.buymeacoffee.com/plagufin).
+- **[prototux/PSA-RE](https://github.com/prototux/PSA-RE)**: the car packs, the 2004 body computer's layouts, the
+  seed/key algorithm source and constants (Apache-2.0).
+- **[Barracuda09/PyPSADiag](https://github.com/Barracuda09/PyPSADiag)**: setting maps, fault-code descriptions (GPL).
+- **[ludwig-v/arduino-psa-diag](https://github.com/ludwig-v/arduino-psa-diag)**: the Arduino firmware, and zone and
+  key documentation.
+- **[ludwig-v/psa-seedkey-algorithm](https://github.com/ludwig-v/psa-seedkey-algorithm)**: the seed/key algorithm and
+  key list.
 
 ## License
 
-GPL-3.0, the same as the original. See [LICENSE](LICENSE).
+GPL-3.0, the same as the original. See [LICENSE](LICENSE). Data from other projects: [NOTICE.md](NOTICE.md).

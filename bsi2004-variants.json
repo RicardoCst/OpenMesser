@@ -1,0 +1,3673 @@
+{
+ "note": "Generated from prototux/PSA-RE (Apache-2.0) diag/AEE2004.full/BSI/BSI. layout=main: the main LID layouts apply; otherwise PSA-RE gives an alternative layout for that family and the app decoded fields do not apply.",
+ "source_commit": "b4f092cd",
+ "variants": {
+  "A7_V1": {
+   "parts": [
+    "9657085280"
+   ],
+   "cars": [
+    "A7"
+   ],
+   "layout": "main"
+  },
+  "A7_V1_1": {
+   "parts": [
+    "9654425680"
+   ],
+   "cars": [
+    "A7"
+   ],
+   "layout": "main"
+  },
+  "A7_V1_2": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "A7"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_0": {
+   "parts": [
+    "9659285680"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_1": {
+   "parts": [
+    "9659285480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_2": {
+   "parts": [
+    "9658334280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_3": {
+   "parts": [
+    "9658333480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_4": {
+   "parts": [
+    "9656973680"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_5": {
+   "parts": [
+    "9656973880"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_6": {
+   "parts": [
+    "9659285380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_7": {
+   "parts": [
+    "9659285580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_8": {
+   "parts": [
+    "9663798280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_9": {
+   "parts": [
+    "9663798380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_10": {
+   "parts": [
+    "9663798480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_11": {
+   "parts": [
+    "9663798580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_12": {
+   "parts": [
+    "9663576180"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_13": {
+   "parts": [
+    "9663576280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_14": {
+   "parts": [
+    "9663576380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_15": {
+   "parts": [
+    "9663576480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_16": {
+   "parts": [
+    "9664532580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_17": {
+   "parts": [
+    "9664156780"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_18": {
+   "parts": [
+    "9664576280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_19": {
+   "parts": [
+    "9663784280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_20": {
+   "parts": [
+    "9664983180"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_21": {
+   "parts": [
+    "9664306580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_22": {
+   "parts": [
+    "9664983380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_23": {
+   "parts": [
+    "9664983480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_24": {
+   "parts": [
+    "9663784380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_25": {
+   "parts": [
+    "9664306480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_26": {
+   "parts": [
+    "9664983280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_27": {
+   "parts": [
+    "9665151280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_28": {
+   "parts": [
+    "9665151380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_29": {
+   "parts": [
+    "9665151480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_30": {
+   "parts": [
+    "9665151580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_31": {
+   "parts": [
+    "9664983080"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_33": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A51_V1_34": {
+   "parts": [
+    "9654425680"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_0": {
+   "parts": [
+    "9659285680"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_1": {
+   "parts": [
+    "9659285480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_2": {
+   "parts": [
+    "9658334280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_3": {
+   "parts": [
+    "9658333480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_4": {
+   "parts": [
+    "9656973680"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_5": {
+   "parts": [
+    "9656973880"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_6": {
+   "parts": [
+    "9659285380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_7": {
+   "parts": [
+    "9659285580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_8": {
+   "parts": [
+    "9663798280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_9": {
+   "parts": [
+    "9663798380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_10": {
+   "parts": [
+    "9663798480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_11": {
+   "parts": [
+    "9663798580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_12": {
+   "parts": [
+    "9663576180"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_13": {
+   "parts": [
+    "9663576280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_14": {
+   "parts": [
+    "9663576380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_15": {
+   "parts": [
+    "9663576480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_16": {
+   "parts": [
+    "9664532580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_17": {
+   "parts": [
+    "9664156780"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_18": {
+   "parts": [
+    "9664576280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_19": {
+   "parts": [
+    "9663784280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_20": {
+   "parts": [
+    "9664983180"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_21": {
+   "parts": [
+    "9664306580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_22": {
+   "parts": [
+    "9664983380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_23": {
+   "parts": [
+    "9664983480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_24": {
+   "parts": [
+    "9663784380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_25": {
+   "parts": [
+    "9664306480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_26": {
+   "parts": [
+    "9664983280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_27": {
+   "parts": [
+    "9665151280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_28": {
+   "parts": [
+    "9665151380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_29": {
+   "parts": [
+    "9665151480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_30": {
+   "parts": [
+    "9665151580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_31": {
+   "parts": [
+    "9664983080"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_33": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A55_V1_34": {
+   "parts": [
+    "9654425680"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_0": {
+   "parts": [
+    "9659285680"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_1": {
+   "parts": [
+    "9659285480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_2": {
+   "parts": [
+    "9658334280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_3": {
+   "parts": [
+    "9658333480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_4": {
+   "parts": [
+    "9656973680"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_5": {
+   "parts": [
+    "9656973880"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_6": {
+   "parts": [
+    "9659285380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_7": {
+   "parts": [
+    "9659285580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_8": {
+   "parts": [
+    "9663798280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_9": {
+   "parts": [
+    "9663798380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_10": {
+   "parts": [
+    "9663798480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_11": {
+   "parts": [
+    "9663798580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_12": {
+   "parts": [
+    "9663576180"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_13": {
+   "parts": [
+    "9663576280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_14": {
+   "parts": [
+    "9663576380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_15": {
+   "parts": [
+    "9663576480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_16": {
+   "parts": [
+    "9664532580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_17": {
+   "parts": [
+    "9664156780"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_18": {
+   "parts": [
+    "9664576280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_19": {
+   "parts": [
+    "9663784280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_20": {
+   "parts": [
+    "9664983180"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_21": {
+   "parts": [
+    "9664306580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_22": {
+   "parts": [
+    "9664983380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_23": {
+   "parts": [
+    "9664983480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_24": {
+   "parts": [
+    "9663784380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_25": {
+   "parts": [
+    "9664306480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_26": {
+   "parts": [
+    "9664983280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_27": {
+   "parts": [
+    "9665151280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_28": {
+   "parts": [
+    "9665151380"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_29": {
+   "parts": [
+    "9665151480"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_30": {
+   "parts": [
+    "9665151580"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_31": {
+   "parts": [
+    "9664983080"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_33": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "A58_V1_34": {
+   "parts": [
+    "9654425680"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1": {
+   "parts": [
+    "9653339580"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_1": {
+   "parts": [
+    "9653339680"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_2": {
+   "parts": [
+    "9653339980"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_3": {
+   "parts": [
+    "9654425680"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_4": {
+   "parts": [
+    "9654425780"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_5": {
+   "parts": [
+    "9654425880"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_6": {
+   "parts": [
+    "9654425980"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_7": {
+   "parts": [
+    "9654426080"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_8": {
+   "parts": [
+    "9655584980"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_9": {
+   "parts": [
+    "9655585080"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_10": {
+   "parts": [
+    "9655585380"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_11": {
+   "parts": [
+    "9656530180"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_12": {
+   "parts": [
+    "9656530280"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_13": {
+   "parts": [
+    "9656530580"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_14": {
+   "parts": [
+    "9658158380"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_15": {
+   "parts": [
+    "9658158480"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_16": {
+   "parts": [
+    "9658158780"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_17": {
+   "parts": [
+    "9659098080"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_18": {
+   "parts": [
+    "9659098380"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_19": {
+   "parts": [
+    "9659225680"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_20": {
+   "parts": [
+    "9659285580"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_21": {
+   "parts": [
+    "9659285680"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_22": {
+   "parts": [
+    "9660105580"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_23": {
+   "parts": [
+    "9660105680"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_24": {
+   "parts": [
+    "9660105980"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_25": {
+   "parts": [
+    "9660997080"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_26": {
+   "parts": [
+    "9661940080"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_27": {
+   "parts": [
+    "9661940180"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_28": {
+   "parts": [
+    "9661940280"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_29": {
+   "parts": [
+    "9661940380"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_30": {
+   "parts": [
+    "9661940480"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_31": {
+   "parts": [
+    "9663510180"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_32": {
+   "parts": [
+    "9663510280"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_33": {
+   "parts": [
+    "9663510380"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_34": {
+   "parts": [
+    "9663510480"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_35": {
+   "parts": [
+    "9663510580"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_36": {
+   "parts": [
+    "9663576380"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_37": {
+   "parts": [
+    "9663576480"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_38": {
+   "parts": [
+    "9663798480"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_39": {
+   "parts": [
+    "9663798580"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_40": {
+   "parts": [
+    "9663904480"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_41": {
+   "parts": [
+    "9663904580"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_42": {
+   "parts": [
+    "9663904680"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_43": {
+   "parts": [
+    "9663904780"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_44": {
+   "parts": [
+    "9663904880"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_45": {
+   "parts": [
+    "9663905180"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_46": {
+   "parts": [
+    "9664058880"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_47": {
+   "parts": [
+    "9664059180"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_48": {
+   "parts": [
+    "9664476480"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_49": {
+   "parts": [
+    "9664476580"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_50": {
+   "parts": [
+    "9664476680"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_51": {
+   "parts": [
+    "9664476780"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_52": {
+   "parts": [
+    "9664476880"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_53": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_54": {
+   "parts": [
+    "9664968980"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_55": {
+   "parts": [
+    "9664969080"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_56": {
+   "parts": [
+    "9664969380"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_57": {
+   "parts": [
+    "9660105880"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_58": {
+   "parts": [
+    "9664058980"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_59": {
+   "parts": [
+    "9664059080"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_60": {
+   "parts": [
+    "9664969180"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B5_V1_61": {
+   "parts": [
+    "9664969280"
+   ],
+   "cars": [
+    "B5"
+   ],
+   "layout": "main"
+  },
+  "B9_V1": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "B9"
+   ],
+   "layout": "main"
+  },
+  "B9_V1_1": {
+   "parts": [
+    "9664058980"
+   ],
+   "cars": [
+    "B9"
+   ],
+   "layout": "main"
+  },
+  "B9_V1_2": {
+   "parts": [
+    "9664059080"
+   ],
+   "cars": [
+    "B9"
+   ],
+   "layout": "main"
+  },
+  "B9_V1_3": {
+   "parts": [
+    "9664058880"
+   ],
+   "cars": [
+    "B9"
+   ],
+   "layout": "main"
+  },
+  "B9_V1_4": {
+   "parts": [
+    "9664058781"
+   ],
+   "cars": [
+    "B9"
+   ],
+   "layout": "B9_V1_4"
+  },
+  "D2_V1": {
+   "parts": [
+    "9642825280"
+   ],
+   "cars": [
+    "D2"
+   ],
+   "layout": "main"
+  },
+  "D2_V1_1": {
+   "parts": [
+    "9654425680"
+   ],
+   "cars": [
+    "D2"
+   ],
+   "layout": "main"
+  },
+  "D2_V1_2": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "D2"
+   ],
+   "layout": "main"
+  },
+  "G9_V1": {
+   "parts": [
+    "9654425680"
+   ],
+   "cars": [
+    "G9"
+   ],
+   "layout": "main"
+  },
+  "G9_V1_1": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "G9"
+   ],
+   "layout": "main"
+  },
+  "G9_V2": {
+   "parts": [
+    "9658334080"
+   ],
+   "cars": [
+    "G9"
+   ],
+   "layout": "main"
+  },
+  "G9_V3": {
+   "parts": [
+    "9659285480"
+   ],
+   "cars": [
+    "G9"
+   ],
+   "layout": "main"
+  },
+  "G9_V4": {
+   "parts": [
+    "9663576280"
+   ],
+   "cars": [
+    "G9"
+   ],
+   "layout": "main"
+  },
+  "G9_V5": {
+   "parts": [
+    "9663798380"
+   ],
+   "cars": [
+    "G9"
+   ],
+   "layout": "main"
+  },
+  "G9_V7": {
+   "parts": [
+    "9664058980"
+   ],
+   "cars": [
+    "G9"
+   ],
+   "layout": "main"
+  },
+  "G9_V8": {
+   "parts": [
+    "9664059080"
+   ],
+   "cars": [
+    "G9"
+   ],
+   "layout": "main"
+  },
+  "G9_V9": {
+   "parts": [
+    "9664058880"
+   ],
+   "cars": [
+    "G9"
+   ],
+   "layout": "main"
+  },
+  "LA_V1_0": {
+   "parts": [
+    "9665826280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "LA/M69"
+  },
+  "LA_V1_1": {
+   "parts": [
+    "9665826280"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "LA/M69"
+  },
+  "LA_V1_2": {
+   "parts": [
+    "9800169880"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "LA/M69"
+  },
+  "LA_V1_3": {
+   "parts": [
+    "9812719680"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "LA/M69"
+  },
+  "LA_V1_4": {
+   "parts": [
+    "9812719880"
+   ],
+   "cars": [
+    "A5"
+   ],
+   "layout": "LA/M69"
+  },
+  "M59_V1_1": {
+   "parts": [
+    "9646777280"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_2": {
+   "parts": [
+    "9649627780"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_3": {
+   "parts": [
+    "9649627980"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_4": {
+   "parts": [
+    "9650584580"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_5": {
+   "parts": [
+    "9650584680"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_6": {
+   "parts": [
+    "9650584780"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_7": {
+   "parts": [
+    "9652474380"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_8": {
+   "parts": [
+    "9652474680"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_9": {
+   "parts": [
+    "9652474780"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_10": {
+   "parts": [
+    "9652474880"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_11": {
+   "parts": [
+    "9653667280"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_12": {
+   "parts": [
+    "9653667580"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_13": {
+   "parts": [
+    "9653667680"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_14": {
+   "parts": [
+    "9653667780"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_15": {
+   "parts": [
+    "9657999380"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_16": {
+   "parts": [
+    "9657999480"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_17": {
+   "parts": [
+    "9657999580"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_18": {
+   "parts": [
+    "9657999680"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_19": {
+   "parts": [
+    "9657999780"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_20": {
+   "parts": [
+    "9657999880"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_21": {
+   "parts": [
+    "9657999980"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_22": {
+   "parts": [
+    "9658001180"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_23": {
+   "parts": [
+    "9658001280"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_24": {
+   "parts": [
+    "9658001380"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M59_V1_25": {
+   "parts": [
+    "9661633380"
+   ],
+   "cars": [
+    "M59"
+   ],
+   "layout": "M59/T3"
+  },
+  "M69_V1_0": {
+   "parts": [
+    "9812719880"
+   ],
+   "cars": [
+    "M69"
+   ],
+   "layout": "LA/M69"
+  },
+  "M69_V1_1": {
+   "parts": [
+    "9812719680"
+   ],
+   "cars": [
+    "M69"
+   ],
+   "layout": "LA/M69"
+  },
+  "M69_V1_2": {
+   "parts": [
+    "9665826280"
+   ],
+   "cars": [
+    "M69"
+   ],
+   "layout": "LA/M69"
+  },
+  "T3_V1_1": {
+   "parts": [
+    "9657999680"
+   ],
+   "cars": [
+    "T3"
+   ],
+   "layout": "M59/T3"
+  },
+  "T3_V1_2": {
+   "parts": [
+    "9657999780"
+   ],
+   "cars": [
+    "T3"
+   ],
+   "layout": "M59/T3"
+  },
+  "T3_V1_3": {
+   "parts": [
+    "9657999880"
+   ],
+   "cars": [
+    "T3"
+   ],
+   "layout": "M59/T3"
+  },
+  "T3_V1_4": {
+   "parts": [
+    "9657999380"
+   ],
+   "cars": [
+    "T3"
+   ],
+   "layout": "M59/T3"
+  },
+  "T3_V1_5": {
+   "parts": [
+    "9657999480"
+   ],
+   "cars": [
+    "T3"
+   ],
+   "layout": "M59/T3"
+  },
+  "T3_V1_6": {
+   "parts": [
+    "9657999580"
+   ],
+   "cars": [
+    "T3"
+   ],
+   "layout": "M59/T3"
+  },
+  "T3_V1_7": {
+   "parts": [
+    "9657999980"
+   ],
+   "cars": [
+    "T3"
+   ],
+   "layout": "M59/T3"
+  },
+  "T3_V1_8": {
+   "parts": [
+    "9661633380"
+   ],
+   "cars": [
+    "T3"
+   ],
+   "layout": "M59/T3"
+  },
+  "T3_V1_9": {
+   "parts": [
+    "9646777280"
+   ],
+   "cars": [
+    "T3"
+   ],
+   "layout": "M59/T3"
+  },
+  "T6_V1": {
+   "parts": [
+    "9654425680"
+   ],
+   "cars": [
+    "T6"
+   ],
+   "layout": "main"
+  },
+  "T6_V1_1": {
+   "parts": [
+    "9657085280"
+   ],
+   "cars": [
+    "T6"
+   ],
+   "layout": "main"
+  },
+  "T6_V1_2": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "T6"
+   ],
+   "layout": "main"
+  },
+  "T6_V1_3": {
+   "parts": [
+    "9643802180"
+   ],
+   "cars": [
+    "T6"
+   ],
+   "layout": "main"
+  },
+  "T7_V1": {
+   "parts": [
+    "9657085280"
+   ],
+   "cars": [
+    "T7"
+   ],
+   "layout": "main"
+  },
+  "T7_V1_2": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "T7"
+   ],
+   "layout": "main"
+  },
+  "T7_V1_3": {
+   "parts": [
+    "9664059180"
+   ],
+   "cars": [
+    "T7"
+   ],
+   "layout": "main"
+  },
+  "T7_V1_4": {
+   "parts": [
+    "9663798180"
+   ],
+   "cars": [
+    "T7"
+   ],
+   "layout": "main"
+  },
+  "T7_V1_5": {
+   "parts": [
+    "9654425680"
+   ],
+   "cars": [
+    "T7"
+   ],
+   "layout": "main"
+  },
+  "T7_V1_6": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "T7"
+   ],
+   "layout": "main"
+  },
+  "T7_V1_7": {
+   "parts": [
+    "9804381880"
+   ],
+   "cars": [
+    "T7"
+   ],
+   "layout": "main"
+  },
+  "T84_V1": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "T8"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1": {
+   "parts": [
+    "9654425680"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1_1": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1_2": {
+   "parts": [
+    "9653339680"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1_3": {
+   "parts": [
+    "9656973480"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1_4": {
+   "parts": [
+    "9656973780"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1_5": {
+   "parts": [
+    "9658333880"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1_6": {
+   "parts": [
+    "9658334180"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1_7": {
+   "parts": [
+    "9663576380"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1_8": {
+   "parts": [
+    "9663798180"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1_9": {
+   "parts": [
+    "9663798480"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1_10": {
+   "parts": [
+    "9664059080"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1_11": {
+   "parts": [
+    "9659285580"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "VCAN_V1_12": {
+   "parts": [
+    "9666895380"
+   ],
+   "cars": [
+    "VCAN"
+   ],
+   "layout": "main"
+  },
+  "X6_V1": {
+   "parts": [
+    "9654425680"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V2": {
+   "parts": [
+    "9654425780"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V3": {
+   "parts": [
+    "9654425880"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V4": {
+   "parts": [
+    "9654425980"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V5": {
+   "parts": [
+    "9654426080"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V6": {
+   "parts": [
+    "9656530180"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V7": {
+   "parts": [
+    "9656530280"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V8": {
+   "parts": [
+    "9656530380"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V9": {
+   "parts": [
+    "9656530480"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V10": {
+   "parts": [
+    "9656530580"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V11": {
+   "parts": [
+    "9658158380"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V12": {
+   "parts": [
+    "9658158480"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V13": {
+   "parts": [
+    "9658158580"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V14": {
+   "parts": [
+    "9658158680"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V15": {
+   "parts": [
+    "9658158780"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V16": {
+   "parts": [
+    "9659097980"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V17": {
+   "parts": [
+    "9659098080"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V18": {
+   "parts": [
+    "9659098180"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V19": {
+   "parts": [
+    "9659098280"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V20": {
+   "parts": [
+    "9659098380"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V21": {
+   "parts": [
+    "9660105580"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V22": {
+   "parts": [
+    "9660105680"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V23": {
+   "parts": [
+    "9660105780"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V24": {
+   "parts": [
+    "9660105880"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V25": {
+   "parts": [
+    "9660105980"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V26": {
+   "parts": [
+    "9660997080"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V27": {
+   "parts": [
+    "9660997180"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V28": {
+   "parts": [
+    "9661940080"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V29": {
+   "parts": [
+    "9661940180"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V30": {
+   "parts": [
+    "9661940280"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V31": {
+   "parts": [
+    "9661940380"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V32": {
+   "parts": [
+    "9661940480"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V33": {
+   "parts": [
+    "9663510180"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V34": {
+   "parts": [
+    "9663510280"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V35": {
+   "parts": [
+    "9663510380"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V36": {
+   "parts": [
+    "9663510480"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V37": {
+   "parts": [
+    "9663510580"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V38": {
+   "parts": [
+    "9663904480"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V39": {
+   "parts": [
+    "9663904580"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V40": {
+   "parts": [
+    "9663904680"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V41": {
+   "parts": [
+    "9663904780"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V42": {
+   "parts": [
+    "9663904880"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V43": {
+   "parts": [
+    "9664476480"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V44": {
+   "parts": [
+    "9664476580"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V45": {
+   "parts": [
+    "9664476680"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V46": {
+   "parts": [
+    "9664476780"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V47": {
+   "parts": [
+    "9664476880"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V48": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V49": {
+   "parts": [
+    "9664058880"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V50": {
+   "parts": [
+    "9664058980"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V51": {
+   "parts": [
+    "9664059080"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V52": {
+   "parts": [
+    "9664059180"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V53": {
+   "parts": [
+    "9664969080"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V54": {
+   "parts": [
+    "9664969180"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V55": {
+   "parts": [
+    "9664969280"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V56": {
+   "parts": [
+    "9664969380"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X6_V57": {
+   "parts": [
+    "9664968980"
+   ],
+   "cars": [
+    "X6"
+   ],
+   "layout": "main"
+  },
+  "X7_V1": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "X7"
+   ],
+   "layout": "main"
+  },
+  "X7_V2": {
+   "parts": [
+    "9664058880"
+   ],
+   "cars": [
+    "X7"
+   ],
+   "layout": "main"
+  },
+  "X7_V3": {
+   "parts": [
+    "9664058980"
+   ],
+   "cars": [
+    "X7"
+   ],
+   "layout": "main"
+  },
+  "X7_V4": {
+   "parts": [
+    "9664059080"
+   ],
+   "cars": [
+    "X7"
+   ],
+   "layout": "main"
+  },
+  "X7_V5": {
+   "parts": [
+    "9664059180"
+   ],
+   "cars": [
+    "X7"
+   ],
+   "layout": "main"
+  },
+  "X7_V6": {
+   "parts": [
+    "9804381880"
+   ],
+   "cars": [
+    "X7"
+   ],
+   "layout": "main"
+  },
+  "Z9_V1": {
+   "parts": [
+    "9654425680"
+   ],
+   "cars": [
+    "Z9"
+   ],
+   "layout": "main"
+  },
+  "Z9_V1_1": {
+   "parts": [
+    "9664058780"
+   ],
+   "cars": [
+    "Z9"
+   ],
+   "layout": "main"
+  },
+  "Z9_V1_2": {
+   "parts": [
+    "9664058880"
+   ],
+   "cars": [
+    "Z9"
+   ],
+   "layout": "main"
+  },
+  "Z9_V1_3": {
+   "parts": [
+    "9663305680"
+   ],
+   "cars": [
+    "Z9"
+   ],
+   "layout": "main"
+  }
+ },
+ "lids": {
+  "80": {
+   "name": "ECU identification (part numbers, versions)",
+   "kind": "identification",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "81": {
+   "name": "Data record 0x81 (3 values)",
+   "kind": "identification",
+   "variants": []
+  },
+  "82": {
+   "name": "Data record 0x82 (3 values)",
+   "kind": "other",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "84": {
+   "name": "Data record 0x84 (251 values)",
+   "kind": "other",
+   "variants": [
+    "M59_*",
+    "T3_*"
+   ]
+  },
+  "87": {
+   "name": "Data record 0x87 (127 values)",
+   "kind": "other",
+   "variants": [
+    "M59_*",
+    "T3_*"
+   ]
+  },
+  "8B": {
+   "name": "Data record 0x8B (3 values)",
+   "kind": "live",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "8C": {
+   "name": "Data record 0x8C (3 values)",
+   "kind": "live",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "8D": {
+   "name": "Data record 0x8D (4 values)",
+   "kind": "live",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "B0": {
+   "name": "VIN",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "B1": {
+   "name": "Data record 0xB1 (89 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "B2": {
+   "name": "Data record 0xB2 (251 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "B3": {
+   "name": "Data record 0xB3 (18 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "B4": {
+   "name": "Data record 0xB4 (10 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "B5": {
+   "name": "Data record 0xB5 (4 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "B6": {
+   "name": "Data record 0xB6 (4 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "B7": {
+   "name": "Data record 0xB7 (4 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "B8": {
+   "name": "Data record 0xB8 (17 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "B9": {
+   "name": "Data record 0xB9 (222 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "BA": {
+   "name": "Data record 0xBA (16 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "BD": {
+   "name": "Data record 0xBD (9 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "C0": {
+   "name": "Data record 0xC0 (99 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_V1",
+    "B9_V1_1",
+    "B9_V1_2",
+    "B9_V1_3",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "C1": {
+   "name": "Data record 0xC1 (34 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "C2": {
+   "name": "Data record 0xC2 (110 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "C3": {
+   "name": "LID_C3",
+   "kind": "config",
+   "variants": [
+    "M59_*",
+    "T3_*"
+   ]
+  },
+  "C5": {
+   "name": "Data record 0xC5 (80 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "C6": {
+   "name": "Data record 0xC6 (23 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "C7": {
+   "name": "Data record 0xC7 (48 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_V1",
+    "B9_V1_1",
+    "B9_V1_2",
+    "B9_V1_3",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "C8": {
+   "name": "Data record 0xC8 (85 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "C9": {
+   "name": "Data record 0xC9 (110 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_V1",
+    "B9_V1_1",
+    "B9_V1_2",
+    "B9_V1_3",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "CA": {
+   "name": "Data record 0xCA (10 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "CB": {
+   "name": "Data record 0xCB (44 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "CC": {
+   "name": "Data record 0xCC (18 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "CD": {
+   "name": "Data record 0xCD (47 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "D2": {
+   "name": "Data record 0xD2 (25 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "D3": {
+   "name": "Data record 0xD3 (7 values)",
+   "kind": "config",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "LA_*",
+    "M69_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  },
+  "FE": {
+   "name": "Supplier identification",
+   "kind": "identification",
+   "variants": [
+    "A7_*",
+    "A51_*",
+    "A55_*",
+    "A58_*",
+    "B5_*",
+    "B9_*",
+    "D2_*",
+    "G9_*",
+    "T6_*",
+    "T7_*",
+    "T84_V1",
+    "VCAN_*",
+    "X6_*",
+    "X7_*",
+    "Z9_*"
+   ]
+  }
+ },
+ "suppliers": {
+  "0001": "P.S.A",
+  "0002": "MAGNETI_MARELLI",
+  "0003": "BOSCH",
+  "0004": "SIEMENS",
+  "0005": "SAGEM",
+  "0006": "Valeo",
+  "0007": "Z.F.",
+  "0008": "BENDIX",
+  "0009": "TEVES",
+  "000A": "LUCAS",
+  "000B": "HELLA",
+  "000C": "BITRON",
+  "000D": "VDO",
+  "000E": "AUTOLIV",
+  "000F": "TRW",
+  "0010": "TEMIC",
+  "0011": "HEULIEZ",
+  "0012": "Texton",
+  "0013": "DELPHI",
+  "0014": "PHILIPS",
+  "0015": "CLARION",
+  "0016": "WEBASTO",
+  "0017": "EBERSPACHER",
+  "0018": "ITT",
+  "0019": "BEHR",
+  "001A": "DAV",
+  "001B": "BRC",
+  "001C": "HPI",
+  "001D": "EATON",
+  "001E": "SC2N",
+  "001F": "MARWAL",
+  "0020": "INALFA",
+  "0021": "SMI",
+  "0023": "CTS",
+  "0024": "KOSTAL",
+  "0025": "CONTROL DEVICES",
+  "0026": "VISTEON",
+  "0027": "FICOSA",
+  "0028": "BROSE",
+  "0029": "NIPPON SEIKI",
+  "002A": "AUTOMOTIVE LIGHTING",
+  "002B": "PANASONIC",
+  "002C": "JCAE",
+  "002D": "FAURECIA",
+  "002E": "BORG",
+  "002F": "STABILUS",
+  "0030": "AISIN WARNER",
+  "0031": "MGI",
+  "0032": "SOGADIS",
+  "00FF": "NIPPON DENSO"
+ },
+ "supplier_keys": {
+  "0006": "B2B2",
+  "002C": "B0B0"
+ },
+ "supplier_keys_source": "ludwig-v/psa-seedkey-algorithm ECU_KEYS.md: BSI (VALEO) B2B2, BSI (JCAE) B0B0"
+}

@@ -1,0 +1,1 @@
+{"id":"MMC.full_CDPL_CDPL","source":"PSA-RE (Apache-2.0)","sets":[],"recs":[],"var":[{"name":"BSI_I3_I4_CDPL_V0","parts":["01","04","01","04","03"],"use":{}}],"live":[],"ident":[],"names":{},"codes":{"0432":"Fault adaptation of the windscreen sensor impossible","0434":"Ambient light sensor fault","0436":"Rain sensor fault"}}

@@ -1,6 +1,6 @@
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"
-export SCM_APPDIR="$HERE/usr/lib/stellantis-config-messer"
+export SCM_APPDIR="$HERE/usr/lib/openmesser"
 export LD_LIBRARY_PATH="$HERE/usr/lib/native${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 # Mono WinForms runs on X11 (XWayland on Wayland sessions).
-exec "$SCM_APPDIR/StellantisConfigMesser" "$@"
+exec "$SCM_APPDIR/OpenMesser" "$@"

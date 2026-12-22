@@ -1,0 +1,1 @@
+{"id":"MMC.full_CMB_CLUSTER_CAN_MMC","source":"PSA-RE (Apache-2.0)","sets":[],"recs":[[{"n":"Part number reco","b":10,"l":8,"k":"a"}],[{"n":"Vehicle mileage","l":3,"k":"n","u":"km"}]],"var":[{"name":"I3_I4_V1","parts":["3831303041313135"],"use":{"1A:87":0,"AD":1}}],"live":["AD"],"ident":[],"names":{"AD":"Vehicle mileage"},"codes":{}}

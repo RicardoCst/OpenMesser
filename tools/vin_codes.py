@@ -1,0 +1,57 @@
+# Which VIN goes with which car (PSA project code). A pattern is the start of the VIN; "[..]" lists the
+# characters allowed in one place. 1 = the two letters are the type code that parts catalogues print behind
+# the model name (auto-preisliste.de "Peugeot Typcodes", spareza.com, autoparts-24.com, b-parts.com, Dec 2026).
+# 0 = from general knowledge, not checked. Only the 1007 was checked against a real car.
+# Codes shared by two cars are listed under both: the part numbers then decide.
+P = 'V[FR]3'    # Peugeot
+C = 'V[FR]7'    # Citroen
+D = '(VR1|VF7)' # DS, first sold as Citroen
+VIN = {
+    'A0': [[P + 'KM', 1]],
+    'B0': [[P + 'P[MN]', 1], [C + 'P[MN]', 1]],
+    'B3': [[P + 'P[SU]', 0]],
+    'B4': [[C + 'P[AS]', 1]],
+    'T1MUX': [[P + '2[A-K]', 1]], 'T3': [[P + '2[LM]', 1]],
+    'A7': [[P + 'W[A-K]', 1]],
+    'A9': [[P + 'C[ACRU]', 1]],
+    'P2': [[P + 'U[A-Z]', 1]],
+    'M33': [[P + 'DD', 1], [C + 'DD', 1]],
+    'T5': [[P + '3[A-H]', 1]], 'T6': [[P + '3[A-H]', 1]],
+    'T7': [[P + '4[A-HJ]', 1]],
+    'T9': [[P + 'L[0-9A-Z]', 1]],
+    'P5': [[P + 'F[BHPM3]', 1]],
+    'R8': [[P + 'F[BH3]', 1]],
+    'T8': [[P + '0[UE]', 1]],
+    'P8': [[P + 'M[CRJ4]', 1]],
+    'P64': [[P + 'K[ABC]', 1]], 'P74': [[P + 'K[ABC]', 1]],
+    'D2': [[P + '6[CDE]', 1]],
+    'W2': [[P + '8[DEU]', 1]],
+    'I3': [[P + 'V[UV]', 1]],
+    'Z8': [[P + '9[DU]', 1]], 'Z9': [[P + '9[DU]', 1]],
+    'VCAN': [[P + 'E[AB]', 1], [C + 'E[AB]', 1]], 'VVAN': [[P + 'E[AB]', 1], [C + 'E[AB]', 1]],
+    'MCV': [[P + 'AA', 1], [C + 'AA', 1]],
+    'G9': [[P + '(A|U|X)', 0], [C + 'X', 0]],
+    'K0': [[P + 'V[A-Z]', 1], [C + 'V[A-Z]', 1]],
+    'B9': [[P + '7[A-Z]', 0], [C + '7[A-Z]', 0]],
+    'K9': [[P + 'E[A-Z]', 0], [C + 'E[RC]', 1]],
+    'M59': [[P + 'G[A-Z]', 1], [C + '(M|G)[A-Z]', 1]],
+    'A6': [[C + 'J[MG]', 1]],
+    'A8': [[C + 'F[CN]', 1]], 'A3': [[C + 'F[CN]', 1]],
+    'A4': [[C + 'HB', 1]],
+    'A5': [[C + 'S[CH]', 1], [D + 'SA', 1]], 'A5P': [[D + 'SA', 1]],
+    'B618': [[C + 'SX', 1]],
+    'A88': [[C + '2[RC]', 1]],
+    'B5': [[C + 'L[AC]', 1], [C + 'U[A-E]', 1]],
+    'C5': [[C + 'U[A-E]', 1]],
+    'B7': [[C + 'NC', 1], [D + 'NX', 1]],
+    'B78': [[C + '3[A-E]', 1]],
+    'B8': [[D + 'K[A-Z]', 0]],
+    'E3': [[C + '0[BP]', 0]], 'F3': [[C + '0[BP]', 0]],
+    'C41': [[C + 'B[A-F]', 1]],
+    'X4': [[C + 'D[CE]', 1]], 'X3': [[C + 'R[CE]', 1]], 'X7': [[C + 'R[DW]', 1]],
+    'X6': [[C + 'TD', 1]],
+    'E43': [[C + 'N[CD]', 1]],
+    'C84': [[C + 'A[CJR4]', 1]],
+    'N6': [[C + 'CH', 0]],
+    'CC21': [[C + 'C[BC]', 1]], 'CC24': [[C + 'SJ', 1]],
+}

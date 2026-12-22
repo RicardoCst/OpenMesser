@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION="${VERSION:-dev}"
 ARCH=x86_64
-APP=stellantis-config-messer
+APP=openmesser
 APPDIR="$PWD/build/AppDir"
 
 ./build-linux.sh
@@ -23,9 +23,11 @@ mkdir -p "$APPDIR/usr/lib/$APP" "$APPDIR/usr/lib/native" "$APPDIR/usr/share/appl
 sed 's#\$mono_libdir/##g' /etc/mono/config > build/mono-config
 mkbundle --simple --deps -L /usr/lib/mono/4.5 \
   --machine-config /etc/mono/4.5/machine.config --config build/mono-config \
-  -o "$APPDIR/usr/lib/$APP/StellantisConfigMesser" build/StellantisConfigMesser.exe
-chmod +x "$APPDIR/usr/lib/$APP/StellantisConfigMesser"
+  -o "$APPDIR/usr/lib/$APP/OpenMesser" build/OpenMesser.exe
+chmod +x "$APPDIR/usr/lib/$APP/OpenMesser"
 cp build/*.json "$APPDIR/usr/lib/$APP/"
+cp -r build/packs "$APPDIR/usr/lib/$APP/"
+rm -rf "$APPDIR/usr/lib/$APP/packs/private"
 [ -f build/logo.png ] && cp build/logo.png "$APPDIR/usr/lib/$APP/" || true
 
 # 2) Native libs P/Invoked through mono's dllmap (gdiplus -> libgdiplus.so.0,
@@ -56,7 +58,7 @@ copy_deps() {
 copy_deps "$APPDIR/usr/lib/native/libgdiplus.so.0"
 copy_deps "$APPDIR/usr/lib/native/libMonoPosixHelper.so"
 copy_deps "$APPDIR/usr/lib/native/libmono-native.so"
-copy_deps "$APPDIR/usr/lib/$APP/StellantisConfigMesser"
+copy_deps "$APPDIR/usr/lib/$APP/OpenMesser"
 echo "Bundled native libs:"; ls -1 "$APPDIR/usr/lib/native"
 
 # 3) AppImage metadata + launcher.
@@ -73,6 +75,6 @@ if [ ! -x "$TOOL" ]; then
   wget -q -O "$TOOL" "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$ARCH.AppImage"
   chmod +x "$TOOL"
 fi
-OUTFILE="build/StellantisConfigMesser-${VERSION}-${ARCH}.AppImage"
+OUTFILE="build/OpenMesser-${VERSION}-${ARCH}.AppImage"
 APPIMAGE_EXTRACT_AND_RUN=1 ARCH=$ARCH "$TOOL" --no-appstream "$APPDIR" "$OUTFILE"
 echo "Built $OUTFILE"
