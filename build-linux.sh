@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# Compile Stellantis Config Messer with Mono on Linux.
+# Compile OpenMesser with Mono on Linux.
 # Needs: mono-devel (mcs) — e.g. `sudo apt install mono-devel libgdiplus`
-# Output: build/StellantisConfigMesser.exe + data files (run with `mono build/StellantisConfigMesser.exe`)
+# Output: build/OpenMesser.exe + data files (run with `mono build/OpenMesser.exe`)
 set -euo pipefail
 cd "$(dirname "$0")"
 OUT=build
 mkdir -p "$OUT"
-mcs -nologo -optimize+ -target:winexe -out:"$OUT/StellantisConfigMesser.exe" \
+mcs -nologo -optimize+ -target:winexe -out:"$OUT/OpenMesser.exe" \
   -r:System.Windows.Forms.dll -r:System.Drawing.dll \
   -r:System.Web.Extensions.dll -r:System.Management.dll \
-  ZoneTool.cs
-cp zones.json dtc.json bsi-open-zones.json bsi-mapped-params.json "$OUT/"
+  $(find . -name '*.cs' -not -path './build/*' -not -path './tools/*' -not -path './tests/*' | sort)
+cp zones.json dtc.json bsi-open-zones.json bsi-mapped-params.json bsi2004-variants.json "$OUT/"
+rm -rf "$OUT/packs"
+cp -r packs "$OUT/"
 [ -f logo.png ] && cp logo.png "$OUT/" || true
-echo "Built $OUT/StellantisConfigMesser.exe"
+echo "Built $OUT/OpenMesser.exe"

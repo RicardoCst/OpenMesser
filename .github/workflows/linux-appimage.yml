@@ -24,7 +24,7 @@ jobs:
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             ca-certificates git wget file mono-devel libgdiplus \
             libmono-system-windows-forms4.0-cil libmono-system-web-extensions4.0-cil \
-            libmono-system-management4.0-cil
+            libmono-system-management4.0-cil xvfb xauth fonts-dejavu-core
           mono --version | head -1
 
       - uses: actions/checkout@v4
@@ -35,6 +35,9 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then v="${GITHUB_REF_NAME}"; else v="$(echo "${GITHUB_SHA}" | cut -c1-7)"; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
 
+      - name: Tests
+        run: xvfb-run -a ./run-tests.sh
+
       - name: Build AppImage
         env:
           VERSION: ${{ steps.ver.outputs.version }}
@@ -43,7 +46,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: appimage
-          path: build/StellantisConfigMesser-*.AppImage
+          path: build/OpenMesser-*.AppImage
 
   # Run the AppImage on clean systems WITHOUT Mono installed, in a Finnish desktop locale,
   # so anything missing from the bundle fails here instead of on the user's machine.
@@ -73,7 +76,7 @@ jobs:
           LC_ALL: fi_FI.UTF-8
           APPIMAGE_EXTRACT_AND_RUN: '1'
         run: |
-          f=$(ls StellantisConfigMesser-*.AppImage); chmod +x "$f"
+          f=$(ls OpenMesser-*.AppImage); chmod +x "$f"
           export HOME=$(mktemp -d)
           timeout 120 xvfb-run -a "./$f" --smoke-test 2>&1 | tee smoke.log
           if ! grep -q "SMOKE OK" smoke.log; then
@@ -94,5 +97,6 @@ jobs:
           name: appimage
       - uses: softprops/action-gh-release@v2
         with:
-          files: StellantisConfigMesser-*.AppImage
+          files: OpenMesser-*.AppImage
+          prerelease: true   # until this version has been run on a real car
           body_path: packaging/RELEASE_NOTES.md

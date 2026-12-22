@@ -1,0 +1,23 @@
+{
+  "pack": { "code": "EXAMPLE", "names": ["Example car", "Example car estate"], "years": "2006-2009", "vin": [["VF3ZZ", 1]], "private": 1, "source": "Invented for the tests and PACKS.md" },
+  "sets": [ [[0, "Shut"], [1, "Open"]] ],
+  "modules": [
+    {
+      "id": "BSI", "name": "BSI: body computer", "tx": "752", "rx": "652", "open": ["10C0"],
+      "codes": { "9234": "Example fault" },
+      "var": [
+        {
+          "name": "all versions", "parts": ["9664180580"],
+          "recs": {
+            "80": [ { "n": "Part number", "b": 0, "l": 5, "k": "b" } ],
+            "A0": [
+              { "n": "Battery voltage", "b": 0, "f": 0.1, "u": "V", "k": "n", "d": 0 },
+              { "n": "Boot", "b": 1, "m": 1, "s": 0, "k": "e" }
+            ]
+          }
+        }
+      ]
+    },
+    { "id": "RADIO", "name": "Radio", "tx": "764", "rx": "664", "open": ["10C0"], "codes": {}, "var": [] }
+  ]
+}

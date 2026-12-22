@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OpenMesser
+Comment=Read fault codes, values and settings of PSA/Stellantis cars (Arduino CAN cable)
+Exec=openmesser
+Icon=openmesser
+Categories=Utility;Development;
+Terminal=false
