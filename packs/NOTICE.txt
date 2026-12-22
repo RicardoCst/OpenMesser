@@ -1,0 +1,7 @@
+The files in this folder (index.json, parts.txt, cars, ecus) were made by tools/mk_packs.py from the
+PSA-RE project by prototux and contributors, https://github.com/prototux/PSA-RE, commit
+b4f092cdd1f8001bb20d1d11861ddaf6c6c76ef2.
+
+PSA-RE is under the Apache License 2.0, see LICENSE-PSA-RE.txt. Changes: converted from YAML to compact
+JSON, English texts only, records that can only be written left out, part numbers put in one list,
+VIN patterns added (tools/vin_codes.py). PSA-RE has no NOTICE file of its own.
