@@ -469,7 +469,7 @@ namespace ZoneTool
 					no.Maybe = pack.At(m, false);
 					// Refusals only: somebody is there.
 					no.Answered = s.Items.Exists(delegate(Exchange e) { return e.Address == a && e.Answer.Length > 0; });
-					no.Faults = new CarFaults { Doubt = "The module gave no list of fault codes." };
+					no.Faults = new CarFaults { Doubt = no.Answered ? "The module gave no list of fault codes." : "" };
 					no.Layout = new CarLayout();
 					r.Add(no);
 					continue;
@@ -524,7 +524,7 @@ namespace ZoneTool
 			sb.AppendLine("Session of " + s.Title + ", " + s.Items.Count + " questions" + ((s.Damaged > 0) ? ", " + s.Damaged + " damaged lines left out" : ""));
 			foreach (SessionNote n in s.Notes) { if (n.Kind == "note") { sb.AppendLine("  " + s.Started.AddMilliseconds(n.Ms).ToString("HH:mm:ss") + "  " + n.Text); } }
 			sb.AppendLine();
-			sb.Append(CarReport.Car(SessionReader.Units(s, pack), true, "from the recording, " + s.Source, pack, id));
+			sb.Append(CarReport.Car(SessionReader.Units(s, pack), true, "from the recording, " + s.Source, pack, id, s.Started));
 			return sb.ToString();
 		}
 	}
@@ -550,7 +550,7 @@ namespace ZoneTool
 			return d;
 		}
 
-		private static string Name(CarUnit u) { return (u.Module.Kind.Length > 0 && u.Module.Home == null) ? u.Module.Kind : u.Module.Name; }
+		private static string Name(CarUnit u) { return u.Unsure ? "Unidentified unit at " + u.Module.Tx : (u.Module.Kind.Length > 0 && u.Module.Home == null) ? u.Module.Kind : u.Module.Name; }
 
 		private void Compare(List<CarUnit> before, List<CarUnit> after)
 		{

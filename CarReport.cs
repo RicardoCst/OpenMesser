@@ -119,23 +119,28 @@ namespace ZoneTool
 		// What to call a unit in a sentence.
 		private static string Short(CarUnit u)
 		{
-			return (u.Maybe.Count > 1) ? Names(u.Maybe) : u.Module.Name;
+			return (u.Maybe.Count > 1) ? Names(u.Maybe) : u.Unsure ? "Unidentified unit at " + u.Module.Tx : u.Module.Name;
 		}
 
 		private class Found { public CarUnit Unit; public CarFault Fault; public System_ System; }
 
 		// id may be null: then only the pack that was used is named.
-		public static string Car(List<CarUnit> units, bool finished, string source, CarPack pack, CarIdentity id)
+		public static string Car(List<CarUnit> units, bool finished, string source, CarPack pack, CarIdentity id) { return Car(units, finished, source, pack, id, DateTimeOffset.Now); }
+
+		// when: the time of the reading, which for a recording isn't now.
+		public static string Car(List<CarUnit> units, bool finished, string source, CarPack pack, CarIdentity id, DateTimeOffset when)
 		{
 			StringBuilder sb = new StringBuilder();
 			List<CarUnit> there = units.FindAll(delegate(CarUnit u) { return u.Answered; });
 			sb.AppendLine("FULL SCAN: " + pack.Title.ToUpperInvariant());
-			sb.AppendLine(DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ", " + source);
+			sb.AppendLine(when.ToString("yyyy-MM-dd HH:mm") + ", " + source);
 			if (id != null) { sb.AppendLine(id.Text()); }
 			else if (pack.Any) { sb.AppendLine("The car wasn't recognised, so every known address was asked."); }
 			CarPack by;
 			string parts = CarRecognizer.FromParts(units, out by);
-			if (by != null && (by != pack || id == null || id.Certainty != "certain")) { sb.AppendLine(parts + ((by != pack) ? " That is not the car that was picked: use Change car and scan again." : "")); }
+			// A VIN that is known for sure outweighs part numbers, which related models share.
+			bool certain = id != null && id.Certainty == "certain" && id.Best.Pack == pack;
+			if (by != null && !certain) { sb.AppendLine(parts + ((by != pack) ? " That is not the car that was picked: use Change car and scan again." : "")); }
 			if (!finished) { sb.AppendLine("NOT FINISHED: modules further down the list were not asked."); }
 			sb.AppendLine();
 
@@ -156,11 +161,15 @@ namespace ZoneTool
 			}
 			sb.AppendLine("IN SHORT");
 			if (there.Count == 0) { sb.AppendLine("Nothing answered. Is the ignition on, and is the cable on the right pins?"); }
-			else if (codes == 0) { sb.AppendLine(Count(there.Count, "module") + " answered. None of them has a fault code" + ((unread > 0) ? ", but " + unread + " didn't give a list of codes." : ".")); }
+			else if (codes == 0)
+			{
+				sb.AppendLine(Count(there.Count, "module") + " answered. " + ((unread == 0) ? "None of them has a fault code." : (there.Count - unread) + " of them " + ((there.Count - unread == 1) ? "has" : "have") + " no fault codes."));
+				if (unread > 0) { sb.AppendLine(Count(unread, "module") + " didn't give a list of codes, so it isn't known whether " + ((unread == 1) ? "it has" : "they have") + " any."); }
+			}
 			else
 			{
 				sb.AppendLine(Count(there.Count, "module") + " answered, " + with + " of them with fault codes: " + Count(codes, "code") + ", " + ((active == 0) ? "none that a module says is there now." : active + " of them there now."));
-				if (unread > 0) { sb.AppendLine(Count(unread, "module") + " didn't give a list of codes."); }
+				if (unread > 0) { sb.AppendLine(Count(unread, "module") + " didn't give a list of codes, so it isn't known whether " + ((unread == 1) ? "it has" : "they have") + " any."); }
 			}
 			sb.AppendLine();
 
@@ -186,11 +195,13 @@ namespace ZoneTool
 			}
 
 			// Modules with codes first: that is what people look for.
-			foreach (bool faulty in new bool[] { true, false })
+			// Those that gave no list come next: that isn't the same as having no codes.
+			foreach (int part in new int[] { 0, 1, 2 })
 			{
-				List<CarUnit> l = there.FindAll(delegate(CarUnit u) { return (u.Faults.List.Count > 0) == faulty; });
+				bool faulty = part == 0;
+				List<CarUnit> l = there.FindAll(delegate(CarUnit u) { return ((u.Faults.List.Count > 0) ? 0 : u.Faults.Answered ? 2 : 1) == part; });
 				if (l.Count == 0) { continue; }
-				sb.AppendLine(faulty ? "ALL CODES, MODULE BY MODULE" : "NO FAULT CODES");
+				sb.AppendLine(faulty ? "ALL CODES, MODULE BY MODULE" : (part == 1) ? "FAULT CODES NOT KNOWN" : "NO FAULT CODES");
 				foreach (CarUnit u in l)
 				{
 					sb.AppendLine((u.Maybe.Count > 1) ? "Address " + u.Module.Tx + ", " + Names(u.Maybe) + ", part " + ((u.Part.Length > 0) ? CarUnit.PartText(u.Part) : "number not read") : u.Who());

@@ -48,7 +48,7 @@ namespace ZoneTool
 				this.Tx(Module.IsKwp2004(this.curMod.Id) ? "1081" : "1001", 300);
 				MessageBox.Show(done ? (fi ? "ECU buuttaa." : "ECU rebooting.") : (fi ? "ECUReset ei onnistunut (ks. loki)." : "ECUReset failed (see log)."));
 			}
-			catch (Exception ex) { this.L("VIRHE reset: " + ex.Message); }
+			catch (Exception ex) { this.L(this.Er + " reset: " + ex.Message); }
 		}
 
 		// Token: 0x06000092 RID: 146 RVA: 0x0000A2D0 File Offset: 0x000084D0
@@ -163,7 +163,7 @@ namespace ZoneTool
 									if (num < 0)
 									{
 										this.Tx((this.curMod != null && (Module.IsKwp2004(this.curMod.Id))) ? "1081" : "1001", 300);
-										this.L("VIRHE/ERROR: no seed.");
+										this.L(this.Er + ": no seed.");
 									}
 									else
 									{
@@ -172,7 +172,7 @@ namespace ZoneTool
 										if (!this.Tx((kwpSec ? "2784" : "2704") + str2, 800).Contains(kwpSec ? "6784" : "6704"))
 										{
 											this.Tx((this.curMod != null && (Module.IsKwp2004(this.curMod.Id))) ? "1081" : "1001", 300);
-											this.L("VIRHE/ERROR: unlock rejected (wrong key?).");
+											this.L(this.Er + ": unlock rejected (wrong key?).");
 										}
 										else
 										{
@@ -200,13 +200,13 @@ namespace ZoneTool
 														text3,
 														" != ",
 														zoneView.OrigHex,
-														" - ohitettu."
+														((this.lang == "fi") ? " - ohitettu." : " - skipped.")
 													}));
 													this.AppendChangeLog(this.curMod, id, zoneView.OrigHex, text, "GUARD-SKIP:" + text3);
 												}
 												else if (!this.Tx((((id).Length == 2) ? "3B" : "2E") + id + text, 2000).Contains((((id).Length == 2) ? "7B" : "6E") + id))
 												{
-													this.L("VIRHE " + id + ": kirjoitus hyl\u00e4tty.");
+													this.L(this.Er + " " + id + ((this.lang == "fi") ? ": kirjoitus hyl\u00e4tty." : ": write rejected."));
 													this.AppendChangeLog(this.curMod, id, zoneView.OrigHex, text, "REJECTED");
 												}
 												else
@@ -243,7 +243,7 @@ namespace ZoneTool
 													}
 													else
 													{
-														this.L("TARKISTA " + id + ": " + text4);
+														this.L(this.Check + id + ": " + text4);
 														this.AppendChangeLog(this.curMod, id, zoneView.OrigHex, text, "VERIFY-FAIL:" + text4);
 													}
 												}
@@ -292,7 +292,7 @@ namespace ZoneTool
 														if (rb != null && rb.Contains("5103")) { this.L((this.lang == "fi") ? "RCC/NAC buuttaa (5103)." : "RCC/NAC rebooting (5103)."); }
 														else { this.L("ECUReset 1103 -> " + rb); }
 													}
-													catch (Exception rex) { this.L("VIRHE reboot: " + rex.Message); }
+													catch (Exception rex) { this.L(this.Er + " reboot: " + rex.Message); }
 												}
 											}
 										}
@@ -308,7 +308,7 @@ namespace ZoneTool
 								catch
 								{
 								}
-								this.L("VIRHE/ERROR write: " + ex.Message);
+								this.L(this.Er + " write: " + ex.Message);
 								this.Render();
 							}
 						}
@@ -390,24 +390,24 @@ namespace ZoneTool
 							if (brows.Count > 0) { Module bm = new Module { Id = m.Name.Replace(" ", "_"), Name = m.Name, Tx = m.Tx, Rx = m.Rx, Key = m.Key, Trace = m.Trace, ByteOffset = 0 }; string bp = this.SaveBackupRows(bm, brows); this.L(((fi) ? "Varmuuskopio: " : "Backup: ") + bp); }
 						}
 						catch (Exception be) { this.L("WARN backup " + m.Name + ": " + be.Message); }
-						if (!tr.Send("1003", null, 1200).Contains("5003")) { this.L("VIRHE/ERROR 1003 (" + m.Name + ") - ohitettu."); continue; }
+						if (!tr.Send("1003", null, 1200).Contains("5003")) { this.L(this.Er + " 1003 (" + m.Name + (fi ? ") - ohitettu." : ") - skipped.")); continue; }
 						string sr = tr.Send("2703", null, 900); int si = sr.IndexOf("6703");
-						if (si < 0) { tr.Send("1001", null, 300); this.L("VIRHE/ERROR: no seed (" + m.Name + ")."); continue; }
+						if (si < 0) { tr.Send("1001", null, 300); this.L(this.Er + ": no seed (" + m.Name + ")."); continue; }
 						string keyAns = Sk.Key(m.Key, Hex.ToBytes(sr.Substring(si + 4, 8)));
-						if (!tr.Send("2704" + keyAns, null, 900).Contains("6704")) { tr.Send("1001", null, 300); this.L("VIRHE/ERROR: unlock rejected (" + m.Name + ") - ohitettu."); continue; }
+						if (!tr.Send("2704" + keyAns, null, 900).Contains("6704")) { tr.Send("1001", null, 300); this.L(this.Er + ": unlock rejected (" + m.Name + (fi ? ") - ohitettu." : ") - skipped.")); continue; }
 						foreach (ProfOp op in m.Ops)
 						{
 							total++;
 							string cur = this.ReadZoneRaw(tr, op.Zone);
-							if (cur == null) { this.L("VIRHE " + m.Name + " " + op.Zone + ": luku ep\u00e4onnistui."); continue; }
+							if (cur == null) { this.L(this.Er + " " + m.Name + " " + op.Zone + (fi ? ": luku ep\u00e4onnistui." : ": read failed.")); continue; }
 							string newHex;
 							if (op.Set != null) { newHex = op.Set.ToUpper(); }
-							else { byte[] b = Hex.ToBytes(cur); if (op.At < b.Length) { b[op.At] = Convert.ToByte(op.Val, 16); } else { this.L("VIRHE " + m.Name + " " + op.Zone + ": byte" + op.At + " ei mahdu."); continue; } newHex = Hex.ToStr(b, b.Length); }
-							if (newHex.Equals(cur, StringComparison.OrdinalIgnoreCase)) { this.L("OK " + m.Name + " " + op.Zone + ": jo asetettu."); okWrites++; continue; }
+							else { byte[] b = Hex.ToBytes(cur); if (op.At < b.Length) { b[op.At] = Convert.ToByte(op.Val, 16); } else { this.L(this.Er + " " + m.Name + " " + op.Zone + ": byte" + op.At + (fi ? " ei mahdu." : " is past the end.")); continue; } newHex = Hex.ToStr(b, b.Length); }
+							if (newHex.Equals(cur, StringComparison.OrdinalIgnoreCase)) { this.L("OK " + m.Name + " " + op.Zone + (fi ? ": jo asetettu." : ": already set.")); okWrites++; continue; }
 							string w = tr.Send("2E" + op.Zone + newHex, null, 2000);
-							if (!w.Contains("6E" + op.Zone)) { this.L("VIRHE " + m.Name + " " + op.Zone + ": kirjoitus hyl\u00e4tty (" + w + ")."); continue; }
+							if (!w.Contains("6E" + op.Zone)) { this.L(this.Er + " " + m.Name + " " + op.Zone + (fi ? ": kirjoitus hyl\u00e4tty (" : ": write rejected (") + w + ")."); continue; }
 							string re = this.ReadZoneRaw(tr, op.Zone);
-							if (re != null && re.StartsWith(newHex, StringComparison.OrdinalIgnoreCase)) { okWrites++; this.L("OK " + m.Name + " " + op.Zone + " -> " + newHex); } else { this.L("TARKISTA " + m.Name + " " + op.Zone + ": " + re); }
+							if (re != null && re.StartsWith(newHex, StringComparison.OrdinalIgnoreCase)) { okWrites++; this.L("OK " + m.Name + " " + op.Zone + " -> " + newHex); } else { this.L(this.Check + m.Name + " " + op.Zone + ": " + re); }
 							if (m.Trace == "yes" || m.Trace == "try") { string ts = tr.Send("2E2901FD000000010101", null, 2000); if (ts.Contains("6E2901")) { this.L("2901 " + m.Name + " OK."); } else if (m.Trace == "yes") { this.L("WARN 2901 " + m.Name + " (" + ts + ")."); } }
 						}
 						tr.Send("1001", null, 300);
@@ -416,7 +416,7 @@ namespace ZoneTool
 					catch (Exception ex)
 					{
 						try { tr.Send("1001", null, 300); } catch { /* best-effort session close on the error path; transport may already be down */ }
-						this.L("VIRHE/ERROR " + m.Name + ": " + ex.Message);
+						this.L(this.Er + " " + m.Name + ": " + ex.Message);
 					}
 				}
 				int fm = okMods; int fw = okWrites; int ft = total;

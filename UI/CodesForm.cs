@@ -244,7 +244,7 @@ namespace ZoneTool
 				this.rows.AddRange(r);
 				foreach (Row x in r) { if (this.Wanted(x)) { this.list.Items.Add(this.Make(x)); } }
 				this.ShowCount();
-				if (e.Layout != null && e.Layout.UnknownIndex >= 0) { this.Log("1007: record " + e.Record + ": size of value " + e.Layout.UnknownIndex + " unknown, later values left out"); }
+				if (e.Layout != null && e.Layout.UnknownIndex >= 0) { this.Log("Codes: record " + e.Record + ": size of value " + e.Layout.UnknownIndex + " unknown, later values left out"); }
 				else if (e.Layout != null && e.Layout.ByteCount != e.Data.Length)
 				{
 					this.faults.AppendText(Environment.NewLine + "Record " + e.Record + " has " + e.Data.Length + " bytes but the BSI's table adds up to " + e.Layout.ByteCount + ": don't trust its values.");

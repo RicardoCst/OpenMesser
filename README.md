@@ -31,9 +31,8 @@ values and settings, with names instead of raw hex. With an Arduino cable it can
 
 ## How far to trust it
 
-**Only one car was used for testing: a 2009 Peugeot 1007, on Windows with a CHIPSOFT J2534 Pro, and with an
-earlier version.** Version 14 was tested with invented cars of all 84 models and with the log of that 1007, not yet
-connected to a car.
+**Only one car was used for testing: a 2009 Peugeot 1007.** Version 14 read it on Windows with a CHIPSOFT J2534 Pro.
+Version 14.1 fixes what went wrong there. Its fixes were tested with invented cars of all 84 models, not yet on a car.
 
 - The names and scales come from [PSA-RE](https://github.com/prototux/PSA-RE) and
   [PyPSADiag](https://github.com/Barracuda09/PyPSADiag). They are made by volunteers and can be wrong for your car.

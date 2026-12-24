@@ -103,7 +103,7 @@ namespace ZoneTool
 				this.L((fi ? "Konfiguraatio tallennettu: " : "Configuration saved: ") + p);
 				MessageBox.Show((fi ? "Konfiguraatio tallennettu (palautettavissa Palauta-toiminnolla):\n\n" : "Configuration saved (restorable via Restore):\n\n") + p, fi ? "Tallennettu" : "Saved");
 			}
-			catch (Exception ex) { MessageBox.Show((fi ? "Tallennus epÃ¤onnistui: " : "Save failed: ") + ex.Message); }
+			catch (Exception ex) { MessageBox.Show((fi ? "Tallennus ep\u00e4onnistui: " : "Save failed: ") + ex.Message); }
 		}
 
 		// ---- v1.11 write-path helpers --------------------------------------------------
@@ -192,10 +192,10 @@ namespace ZoneTool
 						List<KeyValuePair<string, string>> rows = new List<KeyValuePair<string, string>>();
 						foreach (Zone z in m.Zones) { string hex = this.ReadZone(z.Id, 600); if (hex != null) { rows.Add(new KeyValuePair<string, string>(z.Id, hex)); } }
 						EcuSession.Close(this.trans, close);
-						if (rows.Count > 0) { string path = this.SaveBackupRows(m, rows); ok++; this.L("BACKUP " + m.Id + " -> " + rows.Count + " zonea: " + path); }
-						else { this.L("SKIP " + m.Id + " (0 zonea)."); }
+						if (rows.Count > 0) { string path = this.SaveBackupRows(m, rows); ok++; this.L("BACKUP " + m.Id + " -> " + rows.Count + (fi ? " zonea: " : " zones: ") + path); }
+						else { this.L("SKIP " + m.Id + (fi ? " (0 zonea)." : " (0 zones).")); }
 					}
-					catch (Exception ex) { this.L("VIRHE backup " + m.Id + ": " + ex.Message); }
+					catch (Exception ex) { this.L(this.Er + " backup " + m.Id + ": " + ex.Message); }
 				}
 				this.BeginInvoke(new Action(delegate()
 				{
@@ -233,7 +233,7 @@ namespace ZoneTool
 				lines.Add("2105 (signed mirror): " + ((z2105 != null) ? (z2105.Length + " hex") : "-"));
 				this.ShowReport(fi ? "Suojaus / j\u00e4ljitett\u00e4vyys" : "Secured / traceability", lines, this.curMod.Id + "_secured.txt");
 			}
-			catch (Exception ex) { this.L("VIRHE secured: " + ex.Message); }
+			catch (Exception ex) { this.L(this.Er + " secured: " + ex.Message); }
 		}
 
 		// Offline search of zone/field names across every ECU in the loaded map.
@@ -331,26 +331,26 @@ namespace ZoneTool
 				bool kwpSec = this.curMod.Zones.Count > 0 && this.curMod.Zones[0].Id.Length == 2;
 				string seed = this.Tx(kwpSec ? "2783" : "2703", 800);
 				int si = seed.IndexOf(kwpSec ? "6783" : "6703");
-				if (si < 0) { this.Tx(Module.IsKwp2004(this.curMod.Id) ? "1081" : "1001", 300); this.L("VIRHE: no seed."); return; }
+				if (si < 0) { this.Tx(Module.IsKwp2004(this.curMod.Id) ? "1081" : "1001", 300); this.L(this.Er + ": no seed."); return; }
 				string key = Sk.Key(this.curMod.Key, Hex.ToBytes(seed.Substring(si + 4, 8)));
-				if (!this.Tx((kwpSec ? "2784" : "2704") + key, 800).Contains(kwpSec ? "6784" : "6704")) { this.Tx(Module.IsKwp2004(this.curMod.Id) ? "1081" : "1001", 300); this.L("VIRHE: unlock rejected."); return; }
+				if (!this.Tx((kwpSec ? "2784" : "2704") + key, 800).Contains(kwpSec ? "6784" : "6704")) { this.Tx(Module.IsKwp2004(this.curMod.Id) ? "1081" : "1001", 300); this.L(this.Er + ": unlock rejected."); return; }
 				int ok = 0;
 				foreach (KeyValuePair<string, string> w in writes)
 				{
 					string id = w.Key;
 					ZoneView lv = this.views.FirstOrDefault((ZoneView z) => z.Zone.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
 					string live = this.ReadZone(id, 800);
-					if (live == null || (lv != null && !live.Equals(lv.OrigHex, StringComparison.OrdinalIgnoreCase))) { this.L("GUARD " + id + " muuttunut - ohitettu."); this.AppendChangeLog(this.curMod, id, (lv != null ? lv.OrigHex : ""), w.Value, "CLONE-GUARD-SKIP:" + live); continue; }
-					if (!this.Tx((id.Length == 2 ? "3B" : "2E") + id + w.Value, 2000).Contains((id.Length == 2 ? "7B" : "6E") + id)) { this.L("VIRHE " + id + ": write rejected."); this.AppendChangeLog(this.curMod, id, live, w.Value, "CLONE-REJECTED"); continue; }
+					if (live == null || (lv != null && !live.Equals(lv.OrigHex, StringComparison.OrdinalIgnoreCase))) { this.L("GUARD " + id + (fi ? " muuttunut - ohitettu." : " changed since it was read - skipped.")); this.AppendChangeLog(this.curMod, id, (lv != null ? lv.OrigHex : ""), w.Value, "CLONE-GUARD-SKIP:" + live); continue; }
+					if (!this.Tx((id.Length == 2 ? "3B" : "2E") + id + w.Value, 2000).Contains((id.Length == 2 ? "7B" : "6E") + id)) { this.L(this.Er + " " + id + ": write rejected."); this.AppendChangeLog(this.curMod, id, live, w.Value, "CLONE-REJECTED"); continue; }
 					string vr = this.ReadZone(id, 800);
 					if (vr != null && vr.Equals(w.Value, StringComparison.OrdinalIgnoreCase)) { ok++; if (lv != null) { FieldEdits.Accept(lv, vr); } this.L("CLONE OK " + id + " -> " + w.Value); this.AppendChangeLog(this.curMod, id, live, w.Value, "CLONE-OK"); if (this.curMod.Trace == "yes" || this.curMod.Trace == "try") { this.Tx("2E2901FD000000010101", 2000); } }
-					else { this.L("TARKISTA " + id + ": " + vr); this.AppendChangeLog(this.curMod, id, live, w.Value, "CLONE-VERIFY-FAIL:" + vr); }
+					else { this.L(this.Check + id + ": " + vr); this.AppendChangeLog(this.curMod, id, live, w.Value, "CLONE-VERIFY-FAIL:" + vr); }
 				}
 				this.Tx(Module.IsKwp2004(this.curMod.Id) ? "1081" : "1001", 300);
 				this.Render();
 				MessageBox.Show((fi ? "Kloonattu " : "Cloned ") + ok + "/" + writes.Count + (fi ? " zonea." : " zones."));
 			}
-			catch (Exception ex) { try { this.Tx(Module.IsKwp2004(this.curMod.Id) ? "1081" : "1001", 300); } catch { } this.L("VIRHE clone: " + ex.Message); this.Render(); }
+			catch (Exception ex) { try { this.Tx(Module.IsKwp2004(this.curMod.Id) ? "1081" : "1001", 300); } catch { } this.L(this.Er + " clone: " + ex.Message); this.Render(); }
 		}
 
 		// Backups of 2004-era modules mix settings with live and identification records, and nothing in
@@ -494,7 +494,7 @@ namespace ZoneTool
 									this.trans.SelectEcu(mod.Tx, mod.Rx);
 									if (!this.Tx(Module.OpenCmd(mod.Id), 1200).Contains(Module.OpenOk(mod.Id)))
 									{
-										this.L("VIRHE/ERROR 1003.");
+										this.L(this.Er + " 1003.");
 									}
 									else
 									{
@@ -532,7 +532,7 @@ namespace ZoneTool
 										{
 											// Same rule as a normal write: no backup, no write.
 											this.Tx(Module.CloseCmd(mod.Id), 300);
-											this.L("VIRHE/ERROR backup, restore aborted: " + be.Message);
+											this.L(this.Er + " backup, restore aborted: " + be.Message);
 											return;
 										}
 										if (list2.Count == 0)
@@ -601,7 +601,7 @@ namespace ZoneTool
 												if (num4 < 0)
 												{
 													this.Tx((this.curMod != null && (Module.IsKwp2004(this.curMod.Id))) ? "1081" : "1001", 300);
-													this.L("VIRHE/ERROR: no seed.");
+													this.L(this.Er + ": no seed.");
 												}
 												else
 												{
@@ -610,7 +610,7 @@ namespace ZoneTool
 													if (!this.Tx("2704" + str2, 800).Contains("6704"))
 													{
 														this.Tx((this.curMod != null && (Module.IsKwp2004(this.curMod.Id))) ? "1081" : "1001", 300);
-														this.L("VIRHE/ERROR: unlock rejected (wrong/unknown key?).");
+														this.L(this.Er + ": unlock rejected (wrong/unknown key?).");
 													}
 													else
 													{
@@ -618,7 +618,7 @@ namespace ZoneTool
 														{
 															if (!this.Tx((((keyValuePair.Key).Length == 2) ? "3B" : "2E") + keyValuePair.Key + keyValuePair.Value, 2000).Contains((((keyValuePair.Key).Length == 2) ? "7B" : "6E") + keyValuePair.Key))
 															{
-																this.L("VIRHE " + keyValuePair.Key + ": write rejected.");
+																this.L(this.Er + " " + keyValuePair.Key + ": write rejected.");
 															}
 															else
 															{
@@ -630,7 +630,7 @@ namespace ZoneTool
 																}
 																else
 																{
-																	this.L("TARKISTA " + keyValuePair.Key + ": " + text7);
+																	this.L(this.Check + keyValuePair.Key + ": " + text7);
 																}
 																if (mod.Trace == "yes" || mod.Trace == "try")
 																{
@@ -657,7 +657,7 @@ namespace ZoneTool
 									catch
 									{
 									}
-									this.L("VIRHE/ERROR restore: " + ex2.Message);
+									this.L(this.Er + " restore: " + ex2.Message);
 								}
 								finally
 								{

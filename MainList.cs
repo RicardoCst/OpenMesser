@@ -168,7 +168,7 @@ namespace ZoneTool
 			tr.SelectEcu(m.Tx, m.Rx);
 			if (m.Car == null)
 			{
-				answer = tr.Send(Module.OpenCmd(m.Id), null, ms) ?? "";
+				answer = ProtocolCore.Ask(tr, Module.OpenCmd(m.Id), null, ms);
 				return (Hex.Find(answer, Module.OpenOk(m.Id)) >= 0) ? Module.CloseCmd(m.Id) : null;
 			}
 			answer = "";
@@ -176,7 +176,7 @@ namespace ZoneTool
 			foreach (string cmd in m.Car.Open)
 			{
 				if ((cmd == "1003") == kwp) { continue; }
-				string a = tr.Send(cmd, null, ms) ?? "";
+				string a = ProtocolCore.Ask(tr, cmd, null, ms);
 				if (a.Length > 0) { answer = a; }
 				if (cmd == "1003" && Hex.Find(a, "5003") >= 0) { return "1001"; }
 				if (cmd == "10C0" && Hex.Find(a, "50C0") >= 0) { return "1081"; }

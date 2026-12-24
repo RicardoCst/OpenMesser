@@ -1,12 +1,29 @@
-OpenMesser 14 is the first release of this fork of [Stellantis Config Messer](https://github.com/plagu-fin/stellantis-config-messer) by [plagu-fin](https://github.com/plagu-fin). The application it is built on is plagu-fin's work.
+OpenMesser is a fork of [Stellantis Config Messer](https://github.com/plagu-fin/stellantis-config-messer) by [plagu-fin](https://github.com/plagu-fin). The application it is built on is plagu-fin's work.
 
 It reads fault codes, live values and settings of Peugeot, Citroën, DS and PSA-platform Opel cars.
 
 ## Download
 
-`OpenMesser-14-windows.zip`, for Windows 10 and 11. Unpack the whole folder and start `OpenMesser.exe`. Keep the `packs` folder and the `.json` files next to it. Pick **Demo** to try it without a car.
+`OpenMesser-14.1-windows.zip`, for Windows 10 and 11. Unpack the whole folder and start `OpenMesser.exe`. Keep the `packs` folder and the `.json` files next to it. Pick **Demo** to try it without a car.
 
 The exe isn't signed, so Windows may warn about an unknown publisher. The SHA-256 of the exe is in `START-HERE.txt`.
+
+## Fixed in 14.1
+
+Version 14 read a real car for the first time, a 2009 Peugeot 1007. These are the problems found there and in a check of the whole program:
+
+- A unit that answers "busy" is asked again, up to five times.
+- A unit that gave no list of fault codes is no longer shown as free of faults, in the report, in *Read DTC* and in the summary.
+- An engine that refuses its live values is now asked to open a diagnostic session first. Not confirmed on a car yet.
+- Part numbers no longer contradict a VIN that is certain. The report of the 1007 said its parts belong in a Peugeot 207.
+- A unit that says nothing about itself is called unidentified, instead of by the name of what is usually at its address.
+- The older brake unit of a 2004-era car no longer also appears as a newer one in the ECU list.
+- The window says how the car was chosen: recognised, picked by hand or used last time.
+- *Build mapped zones* adds nothing when the body computer doesn't give its table. Before, it added settings at guessed places, which an Arduino cable could have written.
+- Three counters of the 2-Tronic gearbox were read in the wrong byte order.
+- The report of a recording shows the date of the recording.
+- Demo reads back what you write to it.
+- Finnish texts no longer appear in the English version.
 
 ## New in 14
 
@@ -27,9 +44,9 @@ The exe isn't signed, so Windows may warn about an unknown publisher. The SHA-25
 
 ## What was tested
 
-- **On a real car:** only an earlier build (12), on one 2009 Peugeot 1007 with a CHIPSOFT J2534 Pro.
-- **Not on a real car yet:** version 14 itself, and every other model.
-- Version 14 was tested with invented cars of all 84 models and with answers recorded from that 1007. It was started on Linux with Mono, not yet on Windows.
+- **On a real car:** version 14, on one 2009 Peugeot 1007 with a CHIPSOFT J2534 Pro on Windows.
+- **Not on a real car yet:** the fixes of 14.1, and every other model.
+- Version 14.1 was tested with invented cars of all 84 models and used in Demo mode on Linux.
 - Names and scales come from volunteers' projects and can be wrong for your car. When a part number isn't known, the program says so.
 - Not covered: older cars without CAN diagnostics, cars on Fiat platforms, and most units of the newest cars.
 

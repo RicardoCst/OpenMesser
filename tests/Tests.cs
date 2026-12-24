@@ -84,6 +84,8 @@ internal static class Tests
 		AllCars();
 		Faults();
 		Late();
+		Busy();
+		Reports();
 		ReadOnly();
 		Sessions(tmp);
 		Comparing(tmp);
@@ -214,6 +216,144 @@ internal static class Tests
 		Same(CarPack.Standard("5234"), "C1234", "C code");
 		Same(CarPack.Standard("9234"), "B1234", "B code");
 		Same(CarPack.Standard("D234"), "U1234", "U code");
+	}
+
+	// A car made of a function: what a unit answers can depend on what was asked before.
+	private class Acting : ITransport
+	{
+		private readonly Func<string, string, string> say;
+		public readonly List<string> Asked = new List<string>();
+		private string at = "";
+		public Acting(Func<string, string, string> say) { this.say = say; }
+		public Action<string> Log { set { } }
+		public bool IsOpen { get { return true; } }
+		public string Open(string p) { return ""; }
+		public void Close() { }
+		public void SelectEcu(string t, string r) { this.at = t; }
+		public string Send(string c, string[] k, int ms) { this.Asked.Add(this.at + " " + c); return this.say(this.at, c) ?? ""; }
+		public int Times(string q) { return this.Asked.FindAll(delegate(string s) { return s == q; }).Count; }
+	}
+
+	private static readonly CarModule Engine = new CarModule { Id = "X", Node = "CMM", Name = "Engine", Tx = "6A8", Rx = "688", SpeaksKwp = true };
+
+	// Seen on a real car: units that answer "busy" for a moment or all the time, and an engine that gives
+	// its measurements only after a second session command.
+	private static void Busy()
+	{
+		Ok(ProtocolCore.Busy("7F1721", "17FF00") && !ProtocolCore.Busy("7F1712", "17FF00") && !ProtocolCore.Busy("7F2121", "17FF00") && !ProtocolCore.Busy("57017F1721AA", "17FF00") && !ProtocolCore.Busy("", "81"), "what counts as busy");
+		int n = 0;
+		Acting a = new Acting(delegate(string t, string c) { return (++n < 3) ? "7F1721" : "5700"; });
+		Same(ProtocolCore.Ask(a, "17FF00", null, 1, 5, 0), "5700", "a busy unit is asked again");
+		Same(a.Asked.Count, 3, "and no more than needed");
+		a = new Acting(delegate(string t, string c) { return "7F1721"; });
+		Same(ProtocolCore.Ask(a, "17FF00", null, 1, 5, 0), "7F1721", "a unit that stays busy");
+		Same(a.Asked.Count, 5, "is given up");
+		a = new Acting(delegate(string t, string c) { return (c == "81") ? "C1EF8F" : "7F" + c.Substring(0, 2) + "21"; });
+		CarTalk talk = new CarTalk(a) { BusyMs = 0, OpenMs = 1 };
+		// A 2004-era unit that refuses the newer session isn't listed as a newer unit too.
+		Cars.Current = Cars.Find("A7");
+		Module uds = new Module { Id = "ESP", Name = "ESP90", Tx = "6AD", Rx = "68D" };
+		Module old = MainList.For(new List<Module> { uds }, Cars.Current).Find(delegate(Module x) { return x.Car != null && x.Tx == "6AD" && Module.IsKwp2004(x.Id); });
+		EcuProbe probe = new EcuProbe(new Acting(delegate(string t, string c) { return (c == "81") ? "C1EF8F" : (c == "10C0") ? "50C0" : "7F" + c.Substring(0, 2) + "12"; }));
+		Ok(old != null, "the pack has a brake unit");
+		if (old != null) { probe.Ask(uds); Ok(probe.Present(uds), "alone it would be listed"); probe.Ask(old); Ok(!probe.Present(uds) && probe.Present(old), "the older brake unit is listed, the newer isn't"); }
+		// Demo keeps what is written to it.
+		DemoTransport demo = new DemoTransport();
+		demo.Open(null);
+		demo.SelectEcu("752", "652");
+		demo.Send("2E22060102", null, 1);
+		Same(ProtocolCore.ReadZone(demo, "2206", 1), "0102", "Demo reads back what was written");
+		demo.SelectEcu("753", "653");
+		Ok(ProtocolCore.ReadZone(demo, "2206", 1).StartsWith("0000"), "but not in another unit");
+		CarLink l = talk.Open(Engine, new List<string> { "81" }, 1);
+		Ok(l != null && talk.Read("80", 1) == null && talk.Refusal == "7F2121", "busy is told apart from silence");
+		talk.Read("81", 1);
+		Same(a.Times("6A8 2180"), 5, "the first question is repeated");
+		Same(a.Times("6A8 2181"), 1, "after that a stuck unit is asked once");
+
+		bool deep = false;
+		Func<string, string, string> engine = delegate(string t, string c)
+		{
+			if (c == "81") { deep = false; return "C1EF8F"; }
+			if (c == "10C0") { deep = true; return "50C0"; }
+			if (c == "21C0") { return deep ? "61C00102" : "7F2112"; }
+			return "7F" + c.Substring(0, 2) + "12";
+		};
+		a = new Acting(engine);
+		talk = new CarTalk(a) { BusyMs = 0, OpenMs = 1 };
+		l = talk.Open(Engine, new List<string> { "81" }, 1);
+		Ok(l != null && l.Close == "82" && talk.Read("C0", 1) == null && talk.Deeper(l, Engine), "a refused live record asks for the diagnostic session");
+		Ok(l.Close == "1081" && Equals(Hex.ToStr(talk.Read("C0", 1), 2), "0102"), "then the record is given");
+		talk.Read("C1", 1);
+		Ok(!talk.Deeper(l, Engine) && a.Times("6A8 10C0") == 1, "it is tried once");
+		a = new Acting(delegate(string t, string c) { return (c == "81") ? "C1EF8F" : ""; });
+		talk = new CarTalk(a) { BusyMs = 0, OpenMs = 1 };
+		l = talk.Open(Engine, new List<string> { "81" }, 1);
+		talk.Read("C0", 1);
+		Ok(!talk.Deeper(l, Engine) && a.Times("6A8 10C0") == 0, "silence doesn't");
+
+		// The same in a graph, with an engine of a real pack. A record that stays refused doesn't reopen the unit.
+		CarPack p = Cars.Find("A7");
+		CarModule m = p.Modules.Find(delegate(CarModule x) { return x.Node == "CMM" && x.SpeaksKwp && x.Default.Order.FindAll(x.Moves).Count > 1; });
+		Ok(m != null, "an engine with live records");
+		if (m == null) { return; }
+		List<string> live = m.Default.Order.FindAll(m.Moves);
+		string yes = live[0], no = live[1];
+		deep = false;
+		a = new Acting(delegate(string t, string c)
+		{
+			if (t != m.Tx) { return ""; }
+			if (c == "81") { deep = false; return "C1EF8F"; }
+			if (c == "10C0") { deep = true; return "50C0"; }
+			if (c == "21" + yes && deep) { return "61" + yes + "01020304050607080910"; }
+			return "7F" + c.Substring(0, 2) + "12";
+		});
+		CarModule only81 = m;
+		List<string> before = new List<string>(only81.Open);
+		only81.Open.Clear(); only81.Open.Add("81");
+		List<GraphEvent> ev = Watch(a, p, only81, delegate(CarUnit u) { return new List<string> { yes, no }; }, 600);
+		int got = ev.FindAll(delegate(GraphEvent e) { return e.Record == yes && e.Data != null; }).Count;
+		Ok(got > 5, "the graph gets the engine's values: " + got);
+		Ok(a.Times(m.Tx + " 81") <= 2, "a refused record doesn't open the unit again and again: " + a.Times(m.Tx + " 81"));
+		Same(ev.FindAll(delegate(GraphEvent e) { return e.Text.Contains(no) && e.Text.IndexOf("refus", StringComparison.OrdinalIgnoreCase) >= 0; }).Count, 1, "the refusal is told once");
+		only81.Open.Clear(); only81.Open.AddRange(before);
+		foreach (string q in a.Asked) { sent.Add(q.Substring(q.IndexOf(' ') + 1)); }
+	}
+
+	private static string Part(string report, string from, string to)
+	{
+		int a = report.IndexOf("\n" + from, StringComparison.Ordinal), b = (a < 0) ? -1 : report.IndexOf("\n" + to, a, StringComparison.Ordinal);
+		return (a < 0) ? "" : (b < 0) ? report.Substring(a) : report.Substring(a, b - a);
+	}
+
+	private static void Reports()
+	{
+		CarPack p = Cars.Find("A7"), other = Cars.Find("T9");
+		DemoCar car = new DemoCar(p);
+		CarIdentity id = CarRecognizer.Read(car);
+		List<CarUnit> units = Scan(car, p, false, false);
+		CarUnit busy = units.Find(delegate(CarUnit u) { return u.Answered && u.Module.Tx != "752"; });
+		busy.Faults = p.ReadFaults(busy.Maybe, "7F1721");
+		busy.Known = false; busy.Part = ""; busy.Maybe = new List<CarModule> { busy.Module };
+		CarUnit clean = units.Find(delegate(CarUnit u) { return u.Answered && u != busy && u.Module.Tx != "752"; });
+		clean.Faults = p.ReadFaults(clean.Maybe, clean.Module.SpeaksUds ? "5902FF" : "5700");
+		string r = CarReport.Car(units, true, "test", p, id, new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero));
+		Ok(r.Contains("2026-01-02") && !r.Contains(DateTime.Now.ToString("yyyy-MM-dd")), "a report of a recording has the date of the recording");
+		string unknown = Part(r, "FAULT CODES NOT KNOWN", "NO FAULT CODES"), none = Part(r, "NO FAULT CODES", "WHAT");
+		Ok(unknown.Contains("busy") && unknown.Contains(busy.Module.Tx) && none.Length > 0 && !none.Contains("busy"), "a busy unit isn't listed as free of codes");
+		Ok(unknown.Contains("Unidentified unit at address " + busy.Module.Tx), "a unit that said nothing about itself is not named as if it were known");
+		// A VIN that is certain outweighs what the part numbers point to.
+		CarPack by;
+		List<CarUnit> parts = Scan(new DemoCar(other), Cars.AnyCar, false, true);
+		CarRecognizer.FromParts(parts, out by);
+		Ok(by != null && by != p, "part numbers point to a car");
+		Ok(id.Certainty == "certain" && !CarReport.Car(parts, true, "test", p, id).Contains("not the car that was picked"), "part numbers don't contradict a certain VIN");
+		Ok(CarReport.Car(parts, true, "test", p, null).Contains("not the car that was picked"), "without a VIN they do");
+		// "No list" is never "no codes".
+		Ok(CarPack.NoList("").Contains("didn't answer") && CarPack.NoList("7F1721").Contains("busy") && CarPack.NoList("7F1712").Contains("no list"), "why there is no list of codes");
+		// The gearbox counters that arrive low byte first.
+		CarModule box = Cars.All.ConvertAll(delegate(CarPack c) { return c.Modules.Find(delegate(CarModule m) { return m.Id == "AEE2004.ev_BVA_BVMP"; }); }).Find(delegate(CarModule m) { return m != null; });
+		Same((box == null) ? null : box.Default.Records["D3"][0].Point(box.Default.Records["D3"][0].Cut(Hex.ToBytes("10270000" + new string('0', 48)), null)), 10000.0, "2-Tronic counter");
 	}
 
 	private static bool Fits(string q, string a) { return J2534Transport.Answers(Hex.ToBytes(q), Hex.ToBytes(a)); }

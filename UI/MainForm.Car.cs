@@ -19,6 +19,13 @@ namespace ZoneTool
 		// What the car said about itself; null when nothing was asked yet.
 		private CarIdentity identity;
 
+		// How the car in the window was chosen. Stays after disconnecting.
+		private string carHow = "", carHowFi = "";
+
+		private const string Picked = "picked by hand";
+
+		private void How(string en, string fi) { this.carHow = en; this.carHowFi = fi; }
+
 		private void AddCarMenu()
 		{
 			this.menuFull = this.CarItem(delegate() { this.ShowCodes(true); });
@@ -49,8 +56,8 @@ namespace ZoneTool
 			this.menuSessions.Text = fi ? "Tallenteet: toista, vertaa, jaa\u2026" : "Sessions: replay, compare, share\u2026";
 			this.menuCar.Text = fi ? "Mik\u00e4 auto t\u00e4m\u00e4 on?\u2026" : "Which car is this?\u2026";
 			this.menuAbout.Text = (fi ? "Tietoja: " : "About ") + AppInfo.Name + "\u2026";
-			string sure = (this.identity == null) ? (fi ? "valittu" : "picked by hand") : (this.identity.Best != null && this.identity.Best.Pack == Cars.Current) ? (fi ? "tunnistettu" : "recognised: " + this.identity.Certainty) : (fi ? "valittu" : "picked by hand");
-			this.lblCar.Text = (fi ? "Auto: " : "Car: ") + Cars.Current.Title + (Cars.Current.Any ? "" : " [" + sure + "]") + (fi ? "   Vaihda\u2026" : "   Change\u2026");
+			string sure = (this.carHow.Length == 0) ? "" : " [" + (fi ? this.carHowFi : this.carHow) + "]";
+			this.lblCar.Text = (fi ? "Auto: " : "Car: ") + Cars.Current.Title + (Cars.Current.Any ? "" : sure) + (fi ? "   Vaihda\u2026" : "   Change\u2026");
 			int at = this.lblCar.Text.Length - (fi ? 7 : 7);
 			this.lblCar.LinkArea = new LinkArea(at, 7);
 			this.Text = AppInfo.Name + ((this.trans is DemoTransport) ? "  \u2014  DEMO" : (this.trans is ReplayTransport) ? "  \u2014  REPLAY" : "") + ((this.vin.Length > 0) ? "  \u2014  VIN " + this.vin : "");
@@ -59,6 +66,7 @@ namespace ZoneTool
 		// Runs on the worker thread, before the ECU list is probed.
 		private void Recognise(ITransport tr)
 		{
+			this.identity = null;
 			CarIdentity id;
 			try { id = CarRecognizer.Read(tr); }
 			catch (Exception ex) { this.L("Which car: " + ex.Message); return; }
@@ -80,7 +88,9 @@ namespace ZoneTool
 				if (Cars.Current.Any) { this.L("Every unit can still be read. Pick your car in Tools > Which car is this? for a shorter list."); }
 				else { this.L("Using the car that was picked before: " + Cars.Current.Title + ". Not yours? Tools > Which car is this?"); }
 				best = Cars.Current;
+				if (this.carHow != Picked) { this.How("used last time", "viimeksi k\u00e4ytetty"); }
 			}
+			else { this.How("recognised: " + id.Certainty, "tunnistettu"); }
 			this.UseCar(best, id.Uds);
 		}
 
@@ -119,6 +129,7 @@ namespace ZoneTool
 			using (CarForm f = new CarForm(this.identity))
 			{
 				if (f.ShowDialog(this) != DialogResult.OK || f.Picked == null) { return; }
+				this.How(Picked, "valittu");
 				this.UseCar(f.Picked, (this.identity == null) ? null : this.identity.Uds);
 				Cfg.Save();
 				if (this.trans is DemoTransport)
@@ -176,7 +187,7 @@ namespace ZoneTool
 			r.Open(null);
 			this.trans = r;
 			CarPack p = Cars.Find(s.CarCode);
-			if (p != null) { this.UseCar(p, null); }
+			if (p != null) { this.How("from the recording", "tallenteesta"); this.UseCar(p, null); }
 			this.lblStatus.Text = this.T("connto") + this.ConnTarget();
 			this.lblStatus.ForeColor = Theme.Amber;
 			this.btnConn.Text = this.T("disc");

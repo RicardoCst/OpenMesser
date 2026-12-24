@@ -634,7 +634,7 @@ namespace ZoneTool
 			this.fieldsHost = fieldsHost;
 			fieldsHost.Controls.Add(this.pnlFields);
 			Panel searchPanel = new Panel { Dock = DockStyle.Top, Height = 30 };
-			this.lblSearch = new Label { Left = 6, Top = 7, Width = 92, Text = "Hae / Search:", ForeColor = Theme.Sub, AutoSize = false };
+			this.lblSearch = new Label { Left = 6, Top = 7, Width = 92, Text = "", ForeColor = Theme.Sub, AutoSize = false };
 			this.txtSearch = new TextBox { Left = 100, Top = 4, Width = 300, BorderStyle = BorderStyle.FixedSingle };
 			// Re-rendering builds a control per field, so wait for a pause in typing instead of
 			// rebuilding the whole list on every keystroke.
@@ -674,6 +674,7 @@ namespace ZoneTool
 			{
 				this.cbPort.SelectedItem = Cfg.Port;
 			}
+			if (!string.IsNullOrEmpty(Cfg.Car)) { this.How("used last time", "viimeksi k\u00e4ytetty"); }
 			this.ApplyTheme(menuStrip);
 			this.PopulateModules(Data.Modules);
 			this.SetLang(this.lang);
@@ -711,6 +712,8 @@ namespace ZoneTool
 				this.flagGb.Left = top.Width - 40;
 				this.flagFi.Left = top.Width - 74;
 				this.logo.Left = row2.Width - 80;
+				// Before the window was shown the log counted as hidden.
+				this.UpdateLogBtn();
 			};
 		}
 
@@ -861,6 +864,7 @@ namespace ZoneTool
 				this.lblStatus.Text = this.T("noconn");
 				this.lblStatus.ForeColor = Theme.Red;
 			}
+			if (this.lblSearch != null) { this.lblSearch.Text = (this.lang == "fi") ? "Hae:" : "Search:"; }
 			this.ShowCarTexts();
 			this.UpdateLogBtn();
 			this.Render();
@@ -878,6 +882,12 @@ namespace ZoneTool
 				this.chkDecoded.Text = ((this.lang == "fi") ? "Vain selke\u00e4t" : "Decoded only");
 			}
 		}
+		// The word in front of a problem in the log.
+		private string Er { get { return (this.lang == "fi") ? "VIRHE" : "ERROR"; } }
+
+		// The word in front of a value that didn't read back as written.
+		private string Check { get { return (this.lang == "fi") ? "TARKISTA " : "CHECK "; } }
+
 		private Module securedMod;
 		private class ProfOp { public string Zone; public string Set; public int At = -1; public string Val; }
 		private class ProfMod { public string Name; public string Tx; public string Rx; public string Key; public string Trace; public List<ProfOp> Ops = new List<ProfOp>(); }

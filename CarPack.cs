@@ -631,13 +631,20 @@ namespace ZoneTool
 			return c.Key + ((c.Value == 2 && this.kinds.Length > 7) ? ", " + this.kinds[first & 7] + ", " + place : (c.Value >= 1) ? ", " + place : "");
 		}
 
+		// Why there is no list of fault codes in this answer.
+		internal static string NoList(string answer)
+		{
+			if (answer.Length == 0) { return "The module didn't answer the question for its fault codes."; }
+			return (answer.Length >= 6 && answer.Substring(answer.Length - 6).StartsWith("7F") && answer.EndsWith("21")) ? "The module was busy every time it was asked, so its fault codes aren't known." : "The module gave no list of fault codes.";
+		}
+
 		// Answer to 1902xx: 59 02, which status bits the module knows, then four bytes for each code.
 		public CarFaults ReadUdsFaults(CarModule mod, string answer)
 		{
 			CarFaults r = new CarFaults();
 			answer = (answer ?? "").Replace(" ", "");
 			int at = Hex.Find(answer, "5902");
-			if (at < 0) { r.Doubt = "The module gave no list of fault codes."; return r; }
+			if (at < 0) { r.Doubt = NoList(answer); return r; }
 			byte[] d = Hex.ToBytes(answer.Substring(at));
 			r.Answered = true;
 			if (d.Length > 3 && (d.Length - 3) % 4 != 0) { r.Doubt = "The answer has " + (d.Length - 3) + " bytes of codes, which isn't a multiple of 4. Check the codes against the raw answer."; }
@@ -662,7 +669,7 @@ namespace ZoneTool
 			CarFaults r = new CarFaults();
 			answer = (answer ?? "").Replace(" ", "");
 			int at = Hex.Find(answer, "57");
-			if (at < 0) { r.Doubt = "The module gave no list of fault codes."; return r; }
+			if (at < 0) { r.Doubt = NoList(answer); return r; }
 			byte[] d = Hex.ToBytes(answer.Substring(at));
 			if (d.Length < 2) { r.Doubt = "The answer is cut off."; return r; }
 			r.Answered = true;

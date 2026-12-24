@@ -58,6 +58,8 @@ foreach (CarFault f in kwp.List)
 if (kwp.Doubt.Length > 0) { list.Add(kwp.Doubt); }
 return list;
 }
+			// No list is not the same as an empty list.
+			if (Hex.Find(r, "5902") < 0) { list.Add(CarPack.NoList(r)); return list; }
 			// Units that come from a car pack have their own texts.
 			if (this.curMod != null && this.curMod.Car != null && Hex.Find(r, "5902") >= 0)
 			{
@@ -200,15 +202,19 @@ return list;
 							this.L(text.Contains("54") ? "DTC cleared (54)." : ("Clear: " + text));
 							Thread.Sleep(300);
 						}
-						string text2 = this.Tx(((Module.IsKwp2004(this.curMod.Id))) ? "17FF00" : "19020C", 1500);
+						string text2 = ProtocolCore.Ask(this.trans, Module.IsKwp2004(this.curMod.Id) ? "17FF00" : "19020C", null, 1500);
 						EcuSession.Close(this.trans, this.closeCmd);
 						this.L("DTC (" + this.curMod.Id + "): " + text2);
 						this.ShowDtc(((this.lang == "fi") ? "Vikakoodit: " : "DTCs: ") + this.curMod.Id, this.DtcDecode(text2), text2);
 					}
+					else
+					{
+						MessageBox.Show((this.lang == "fi") ? "Moduuli ei avannut yhteytt\u00e4, joten sen vikakoodeja ei tiedet\u00e4. Katso loki." : "This unit didn't open a session, so its fault codes aren't known. See the log.", this.curMod.Id, MessageBoxButtons.OK, MessageBoxIcon.Information);
+					}
 				}
 				catch (Exception ex)
 				{
-					this.L("VIRHE/ERROR DTC: " + ex.Message);
+					this.L(this.Er + " DTC: " + ex.Message);
 				}
 			}
 		}}
