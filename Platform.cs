@@ -279,7 +279,7 @@ namespace ZoneTool
 								string text3 = text2.Substring(num + 1).Trim();
 								if (a == "lang")
 								{
-									Cfg.Lang = ((text3 == "en") ? "en" : "fi");
+									Cfg.Lang = text3;
 								}
 								else if (a == "transport")
 								{
@@ -342,8 +342,8 @@ namespace ZoneTool
 		}
 
 		// Token: 0x0400001E RID: 30
-		// Finnish only for a Finnish Windows; everyone else starts in English (the saved setting wins).
-		public static string Lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fi" ? "fi" : "en";
+		// "" = never chosen: the language of Windows, when there is a file for it.
+		public static string Lang = "";
 
 		// Token: 0x0400001F RID: 31
 		public static string Transport = "Arduino";

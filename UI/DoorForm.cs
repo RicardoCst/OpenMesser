@@ -40,22 +40,22 @@ namespace ZoneTool
 		public bool LearnedShutIsActive;
 
 		public DoorForm(ITransport tr, Module mod, bool isDemo, Action<string> log)
-			: base("Sliding doors (MDPLC)", new string[] { "Live values", "Door test", "Module", "Door won't move?" }, isDemo, log)
+			: base(Txt.T("Sliding doors (MDPLC)"), new string[] { Txt.T("Live values"), Txt.T("Door test"), Txt.T("Module"), Txt.T("Door won't move?") }, isDemo, log)
 		{
 			this.demo = isDemo ? new DemoDoors() : null;
 			this.tr = isDemo ? this.demo : tr;
 			this.mod = mod;
-			if (isDemo) { this.AddDemoButtons(new string[] { "Demo: move left door", "Demo: move right door" }, this.demo.Toggle); }
+			if (isDemo) { this.AddDemoButtons(new string[] { Txt.T("Demo: move left door"), Txt.T("Demo: move right door") }, this.demo.Toggle); }
 			this.BuildLive(this.Pages[0]);
 			this.BuildTest(this.Pages[1]);
 			this.module = this.Box(this.Pages[2], 10, 10, 956, 544);
-			this.HelpPage(this.Pages[3], DoorHelp.Text);
+			this.HelpPage(this.Pages[3], Txt.Lines(DoorHelp.Text));
 			this.ShowModule();
 		}
 
 		private void BuildLive(Panel p)
 		{
-			string[] heads = new string[] { "Value", "Left door", "Right door", "What to expect" };
+			string[] heads = new string[] { Txt.T("Value"), Txt.T("Left door"), Txt.T("Right door"), Txt.T("What to expect") };
 			int[] x = new int[] { 12, 190, 350, 520 };
 			for (int i = 0; i < 4; i++)
 			{
@@ -75,30 +75,30 @@ namespace ZoneTool
 				hint.TextAlign = ContentAlignment.MiddleLeft;
 				p.Controls.Add(hint);
 			}
-			this.Head(p, "Changes", 12, 332, 300);
+			this.Head(p, Txt.T("Changes"), 12, 332, 300);
 			this.events = this.Box(p, 10, 354, 956, 162);
-			Button saveCsv = this.Btn("Save recording (.csv)", 10, 526, 180, Theme.Card, Theme.Text);
+			Button saveCsv = this.Btn(Txt.T("Save recording (.csv)"), 10, 526, 180, Theme.Card, Theme.Text);
 			saveCsv.Click += delegate(object s, EventArgs e) { this.SaveRecording(); };
 			p.Controls.Add(saveCsv);
-			p.Controls.Add(this.Lbl("(3x) = seen changing three times. The app looks several times a second, so very short or fast changes can be missed.", 204, 532, 762, Theme.Sub));
+			p.Controls.Add(this.Lbl(Txt.T("(3x) = seen changing three times. The app looks several times a second, so very short or fast changes can be missed."), 204, 532, 762, Theme.Sub));
 		}
 
 		private void BuildTest(Panel p)
 		{
-			Label intro = this.Lbl("This checks that each door contact follows its door. Use the doors as you always do; the app doesn't move them. Keep hands and people clear of a moving door.", 12, 10, 950, Theme.Text);
+			Label intro = this.Lbl(Txt.T("This checks that each door contact follows its door. Use the doors as you always do; the app doesn't move them. Keep hands and people clear of a moving door."), 12, 10, 950, Theme.Text);
 			intro.Height = 34;
 			p.Controls.Add(intro);
 			this.stepText = this.Lbl("", 12, 54, 950, Theme.Cyan);
 			this.stepText.Height = 26;
 			this.stepText.Font = this.Big;
 			p.Controls.Add(this.stepText);
-			this.record = this.Btn("Record this step", 12, 88, 170, Theme.Blue, Color.White);
+			this.record = this.Btn(Txt.T("Record this step"), 12, 88, 170, Theme.Blue, Color.White);
 			this.record.Click += delegate(object s, EventArgs e) { this.StartStep(); };
 			p.Controls.Add(this.record);
-			Button again = this.Btn("Start over", 190, 88, 110, Theme.Card, Theme.Text);
+			Button again = this.Btn(Txt.T("Start over"), 190, 88, 110, Theme.Card, Theme.Text);
 			again.Click += delegate(object s, EventArgs e) { this.ResetTest(); };
 			p.Controls.Add(again);
-			this.saveReport = this.Btn("Save report", 308, 88, 120, Theme.Card, Theme.Text);
+			this.saveReport = this.Btn(Txt.T("Save report"), 308, 88, 120, Theme.Card, Theme.Text);
 			this.saveReport.Click += delegate(object s, EventArgs e) { this.SaveText("doors", "door-test", ".txt", this.report.Text); };
 			p.Controls.Add(this.saveReport);
 			this.testNote = this.Lbl("", 12, 124, 950, Theme.Amber);
@@ -171,29 +171,29 @@ namespace ZoneTool
 			StringBuilder sb = new StringBuilder();
 			if (this.IsDemo)
 			{
-				sb.AppendLine("Demo mode: there is no module to identify. These are two invented doors.");
+				sb.AppendLine(Txt.T("Demo mode: there is no module to identify. These are two invented doors."));
 			}
 			else if (this.ident == null)
 			{
-				sb.AppendLine("Not identified yet.");
+				sb.AppendLine(Txt.T("Not identified yet."));
 			}
 			else
 			{
-				sb.AppendLine("Part number (product)   " + DoorIdent.Fmt(this.ident.Product));
-				sb.AppendLine("Hardware number         " + DoorIdent.Fmt(this.ident.Hardware));
-				sb.AppendLine("Supplier                " + this.ident.Supplier);
-				sb.AppendLine("Software version        " + (this.ident.Software ?? "?"));
-				sb.AppendLine("Calibration version     " + (this.ident.Calibration ?? "?"));
-				sb.AppendLine("Diagnostic index        " + (this.ident.DiagIndex ?? "?"));
+				sb.AppendLine(Txt.F("Part number (product)   {0}", DoorIdent.Fmt(this.ident.Product)));
+				sb.AppendLine(Txt.F("Hardware number         {0}", DoorIdent.Fmt(this.ident.Hardware)));
+				sb.AppendLine(Txt.F("Supplier                {0}", this.ident.Supplier));
+				sb.AppendLine(Txt.F("Software version        {0}", this.ident.Software ?? "?"));
+				sb.AppendLine(Txt.F("Calibration version     {0}", this.ident.Calibration ?? "?"));
+				sb.AppendLine(Txt.F("Diagnostic index        {0}", this.ident.DiagIndex ?? "?"));
 				sb.AppendLine();
 				sb.AppendLine(this.ident.Trust());
 				sb.AppendLine();
-				sb.AppendLine("Door contact: " + (this.shutIsActive.HasValue ? ("the door test found that " + (this.shutIsActive.Value ? "on means shut, the opposite of what was expected." : "on means open, as expected.")) : "not tested yet on this module. Shown as expected: on means open."));
+				sb.AppendLine(Txt.F("Door contact: {0}", this.shutIsActive.HasValue ? (Txt.F("the door test found that {0}", this.shutIsActive.Value ? Txt.T("on means shut, the opposite of what was expected.") : Txt.T("on means open, as expected."))) : Txt.T("not tested yet on this module. Shown as expected: on means open.")));
 				sb.AppendLine();
-				sb.AppendLine("Raw answer (record 80): " + this.ident.Raw);
+				sb.AppendLine(Txt.F("Raw answer (record 80): {0}", this.ident.Raw));
 			}
 			sb.AppendLine();
-			sb.AppendLine("Record layout: sliding door module of the full CAN 1007, seen working on a 2009 car.");
+			sb.AppendLine(Txt.T("Record layout: sliding door module of the full CAN 1007, seen working on a 2009 car."));
 			this.module.Text = sb.ToString();
 		}
 
@@ -212,7 +212,7 @@ namespace ZoneTool
 		private void ShowStep()
 		{
 			bool done = this.step >= DoorTest.Steps.Length;
-			this.stepText.Text = done ? "Test finished." : ("Step " + (this.step + 1) + " of 3: " + DoorTest.Steps[this.step]);
+			this.stepText.Text = done ? Txt.T("Test finished.") : (Txt.F("Step {0} of 3: {1}", this.step + 1, Txt.T(DoorTest.Steps[this.step])));
 			this.record.Enabled = !done && this.taking == null;
 			this.saveReport.Enabled = this.report.TextLength > 0;
 		}
@@ -244,13 +244,13 @@ namespace ZoneTool
 			else
 			{
 				this.step++;
-				this.report.Text = this.test.Report(this.ident, (this.IsDemo) ? "DEMO, invented doors" : "read from the car");
+				this.report.Text = this.test.Report(this.ident, (this.IsDemo) ? Txt.T("DEMO, invented doors") : Txt.T("read from the car"));
 				this.Note("Step " + this.step + " recorded.", Theme.Green);
 				if (this.test.Done)
 				{
 					bool good = this.test.ShutIsActive.HasValue;
 					this.Note(this.test.Verdict + ((this.IsDemo) ? " (Demo: this says nothing about your car.)" : ""), good ? Theme.Green : Theme.Amber);
-					this.Log("MDPLC door test: " + this.test.Verdict);
+					this.Log(Txt.F("MDPLC door test: {0}", this.test.Verdict));
 					if (good)
 					{
 						this.shutIsActive = this.test.ShutIsActive;
@@ -268,7 +268,7 @@ namespace ZoneTool
 
 		private void SaveRecording()
 		{
-			if (this.all.Count == 0) { MessageBox.Show(this, "Nothing recorded yet.", this.Text); return; }
+			if (this.all.Count == 0) { MessageBox.Show(this, Txt.T("Nothing recorded yet."), this.Text); return; }
 			this.SaveText("doors", "door-recording", ".csv", DoorCsv.Build(this.all));
 		}
 	}

@@ -65,11 +65,11 @@ namespace ZoneTool
 				// zone's length instead of sending garbage.
 				if (!Regex.IsMatch(v.PendingRaw, "^([0-9A-F]{2})*$"))
 				{
-					throw new FormatException(v.Zone.Id + ": raw value must be hex bytes (0-9, A-F).");
+					throw new FormatException(Txt.F("{0}: raw value must be hex bytes (0-9, A-F).", v.Zone.Id));
 				}
 				if (v.PendingRaw.Length != v.OrigHex.Length)
 				{
-					throw new FormatException(v.Zone.Id + ": raw value must stay " + (v.OrigHex.Length / 2) + " bytes long (it is " + (v.PendingRaw.Length / 2) + ").");
+					throw new FormatException(Txt.F("{0}: raw value must stay {1} bytes long (it is {2}).", v.Zone.Id, v.OrigHex.Length / 2, v.PendingRaw.Length / 2));
 				}
 				return v.PendingRaw;
 			}
@@ -88,11 +88,11 @@ namespace ZoneTool
 				else
 				{
 					try { bits = Convert.ToInt32(s, 16); }
-					catch (Exception) { throw new FormatException(v.Zone.Id + " " + f.L(lang) + ": '" + s + "' is not a hex number."); }
+					catch (Exception) { throw new FormatException(Txt.F("{0} {1}: '{2}' is not a hex number.", v.Zone.Id, f.L(lang), s)); }
 					// The box shows the bits in place (masked). A value outside the mask is an error.
 					if ((bits & ~mask) != 0)
 					{
-						throw new FormatException(v.Zone.Id + " " + f.L(lang) + ": " + bits.ToString("X2") + " doesn't fit mask " + mask.ToString("X2") + ".");
+						throw new FormatException(Txt.F("{0} {1}: {2} doesn't fit mask {3}.", v.Zone.Id, f.L(lang), bits.ToString("X2"), mask.ToString("X2")));
 					}
 				}
 				int at = f.ByteStart + byteOffset;

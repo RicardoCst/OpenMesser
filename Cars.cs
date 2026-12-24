@@ -42,7 +42,7 @@ namespace ZoneTool
 				CarModule m = new CarModule
 				{
 					Id = Json.Str(e, "i"), Node = Json.Str(e, "n"), Kind = kind, Tx = Json.Str(e, "x"), Rx = Json.Str(e, "r"),
-					Name = kind + ", " + Json.Str(e, "n") + ((model == Json.Str(e, "n")) ? "" : " type " + model)
+					Name = kind + ", " + Json.Str(e, "n") + ((model == Json.Str(e, "n")) ? "" : Txt.F(" type {0}", model))
 				};
 				foreach (object p in (IList)e["p"]) { if ((string)p == "UDS") { m.SpeaksUds = true; } else { m.SpeaksKwp = true; } }
 				if (e.ContainsKey("f")) { m.Form = forms[Json.Int(e, "f", 0)]; }
@@ -246,7 +246,7 @@ namespace ZoneTool
 					Ecus.Load(dir);
 					foreach (string f in Directory.GetFiles(Path.Combine(dir, "cars"), "*.json")) { Try(f, l, bad, true); }
 				}
-				catch (Exception ex) { bad.Add("packs: " + ex.Message); }
+				catch (Exception ex) { bad.Add(Txt.F("packs: {0}", ex.Message)); }
 				break;
 			}
 			foreach (string dir in dirs)
@@ -327,11 +327,11 @@ namespace ZoneTool
 		{
 			if (this.Best == null)
 			{
-				return this.Answered ? "The car answers, but neither its VIN nor its BSI part number is in the packs." : "The BSI doesn't answer, so the car can't be recognised.";
+				return this.Answered ? Txt.T("The car answers, but neither its VIN nor its BSI part number is in the packs.") : Txt.T("The BSI doesn't answer, so the car can't be recognised.");
 			}
 			List<string> names = new List<string>();
 			foreach (CarGuess g in this.Guesses) { if (g.Score == this.Best.Score && names.Count < 4) { names.Add(g.Pack.Name); } }
-			string s = this.Tie ? "This is a " + string.Join(" or a ", names.ToArray()) + "." : ((this.Certainty == "certain") ? "This is a " : "This is probably a ") + this.Best.Pack.Name + ".";
+			string s = this.Tie ? Txt.F("This is a {0}.", string.Join(Txt.T(" or a "), names.ToArray())) : ((this.Certainty == "certain") ? Txt.F("This is a {0}.", this.Best.Pack.Name) : Txt.F("This is probably a {0}.", this.Best.Pack.Name));
 			return s + " " + string.Join(" ", this.Best.Why.ToArray());
 		}
 	}
@@ -397,7 +397,7 @@ namespace ZoneTool
 
 		private static CarModule Engine(string tx, string rx, bool obd)
 		{
-			CarModule m = new CarModule { Tx = tx, Rx = rx, Node = "CMM", Name = "Engine", SpeaksUds = true, SpeaksKwp = true, Other = true };
+			CarModule m = new CarModule { Tx = tx, Rx = rx, Node = "CMM", Name = Txt.T("Engine"), SpeaksUds = true, SpeaksKwp = true, Other = true };
 			m.Open.AddRange(obd ? new string[] { "1003" } : new string[] { "1003", "81" });
 			m.RawLayouts.Add(new CarLayout());
 			return m;
@@ -442,19 +442,19 @@ namespace ZoneTool
 				if (v != null)
 				{
 					g.Score += v.Checked ? 60 : 40;
-					g.Why.Add("Its VIN starts with " + id.Vin.Substring(0, 5) + (v.Checked ? "." : ", which is probably this model."));
+					g.Why.Add(Txt.F("Its VIN starts with {0}{1}", id.Vin.Substring(0, 5), v.Checked ? "." : Txt.T(", which is probably this model.")));
 				}
 				if (partCars != null && partCars.Contains(p.Code))
 				{
 					g.Score += (partCars.Count == 1) ? 40 : (partCars.Count <= 4) ? 30 : 15;
-					g.Why.Add("Its BSI part number is used in this model" + ((partCars.Count > 1) ? " and " + (partCars.Count - 1) + " other" + ((partCars.Count > 2) ? "s" : "") : "") + ".");
+					g.Why.Add(Txt.F("Its BSI part number is used in this model{0}.", (partCars.Count > 1) ? ((partCars.Count == 2) ? Txt.T(" and 1 other") : Txt.F(" and {0} others", partCars.Count - 1)) : ""));
 				}
 				if (g.Score == 0) { continue; }
 				// The same model name with other electronics (early and late cars).
 				if (id.Uds != null && p.Versions.Count > 0)
 				{
 					if (p.Versions.Exists(delegate(CarVersion x) { return x.Uds == id.Uds.Value; })) { g.Score += 5; }
-					else { g.Score -= 25; g.Why.Add("But the electronics are of another generation."); }
+					else { g.Score -= 25; g.Why.Add(Txt.T("But the electronics are of another generation.")); }
 				}
 				if (g.Score > 0) { p.Prefer(Maker(id.Vin)); id.Guesses.Add(g); }
 			}
@@ -488,7 +488,7 @@ namespace ZoneTool
 				else if (e.Value == most) { ties++; }
 			}
 			if (pack == null || ties > 1 || most * 10 < known * 7) { pack = null; return ""; }
-			return most + " of " + known + " known part numbers belong in a " + pack.Name + ".";
+			return Txt.F("{0} of {1} known part numbers belong in a {2}.", most, known, pack.Name);
 		}
 	}
 }

@@ -171,7 +171,7 @@ namespace ZoneTool
 			if (a.Link == null)
 			{
 				a.Later = DateTime.Now.AddMilliseconds(this.LostMs);
-				this.Add(new GraphEvent { Asked = a.Asked, Text = a.Asked.Name + " doesn't answer." + ((a.Asked == Obd.Module) ? " These values are on pins 6/14: connect with the 6/14 entry of your adapter." : " Is the ignition on?") });
+				this.Add(new GraphEvent { Asked = a.Asked, Text = Txt.F("{0} doesn't answer.{1}", a.Asked.Name, (a.Asked == Obd.Module) ? Txt.T(" These values are on pins 6/14: connect with the 6/14 entry of your adapter.") : Txt.T(" Is the ignition on?")) });
 				return false;
 			}
 			a.Misses = 0;
@@ -209,7 +209,7 @@ namespace ZoneTool
 						byte[] d = this.talk.Read(r.Value, 500);
 						if (d == null && a.Unit.Module.Moves(r.Value) && this.talk.Deeper(a.Link, a.Unit.Module)) { d = this.talk.Read(r.Value, 500); }
 						bool refused = d == null && this.talk.Refusal.Length > 0;
-						if (refused && a.Told.Add(r.Value)) { this.Add(new GraphEvent { Asked = r.Key, Text = a.Unit.Module.Name + " refuses record " + r.Value + " (" + this.talk.Refusal + ")." }); }
+						if (refused && a.Told.Add(r.Value)) { this.Add(new GraphEvent { Asked = r.Key, Text = Txt.F("{0} refuses record {1} ({2}).", a.Unit.Module.Name, r.Value, this.talk.Refusal) }); }
 						this.Add(new GraphEvent { At = at, Asked = r.Key, Unit = a.Unit, Record = r.Value, Data = d, Layout = lay });
 						if (d != null || refused) { a.Misses = 0; }
 						// It may have dropped the session: open it again the next time.
@@ -261,7 +261,7 @@ namespace ZoneTool
 			this.Points.Add(new GraphPoint { At = at, Y = y ?? double.NaN, Raw = cut });
 		}
 
-		public string Text(GraphPoint p) { return (p.Raw == null) ? "no answer" : this.Value.Text(p.Raw); }
+		public string Text(GraphPoint p) { return (p.Raw == null) ? Txt.T("no answer") : this.Value.Text(p.Raw); }
 
 		// The last point at or before this time; -1 = none.
 		public int Before(DateTime t)
@@ -285,11 +285,11 @@ namespace ZoneTool
 		public static string Csv(List<GraphSeries> all, CultureInfo c)
 		{
 			string sep = (c.NumberFormat.NumberDecimalSeparator == ",") ? ";" : ",";
-			StringBuilder sb = new StringBuilder("Time");
+			StringBuilder sb = new StringBuilder(Txt.T("Time"));
 			foreach (GraphSeries s in all)
 			{
 				string unit = (s.Value.IsNumber && s.Value.Unit.Length > 0) ? " [" + s.Value.Unit + "]" : "";
-				sb.Append(sep).Append(Quote(s.Title + unit, sep)).Append(sep).Append(Quote(s.Value.Name + " raw, record " + s.Record, sep));
+				sb.Append(sep).Append(Quote(s.Title + unit, sep)).Append(sep).Append(Quote(Txt.F("{0} raw, record {1}", s.Value.Name, s.Record), sep));
 			}
 			sb.Append("\r\n");
 			int[] at = new int[all.Count];
@@ -400,7 +400,7 @@ namespace ZoneTool
 				hi = Math.Max(hi, y);
 				if (!s.Value.IsNumber && !levels.Contains(y) && levels.Count < 12) { levels.Add(y); }
 			}
-			if (lo > hi) { g.DrawString((b < a || s.Points.Count == 0) ? "waiting for the car" : "no value in this time", this.Font, sub, r.Left + 8, r.Top + r.Height / 2 - 8); return; }
+			if (lo > hi) { g.DrawString((b < a || s.Points.Count == 0) ? Txt.T("waiting for the car") : Txt.T("no value in this time"), this.Font, sub, r.Left + 8, r.Top + r.Height / 2 - 8); return; }
 			RectangleF label = new RectangleF(textLeft + 2, 0, r.Left - textLeft - 8, 16);
 			Func<double, float> yy;
 			if (s.Value.IsNumber)

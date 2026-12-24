@@ -63,7 +63,7 @@ namespace ZoneTool
 
 		public string Title
 		{
-			get { return this.Started.ToString("yyyy-MM-dd HH:mm") + "  " + ((this.CarName.Length > 0) ? this.CarName : "car not recognised") + (this.Demo ? "  (demo)" : "") + (this.Shared ? "  (VIN hidden)" : ""); }
+			get { return this.Started.ToString("yyyy-MM-dd HH:mm") + "  " + ((this.CarName.Length > 0) ? this.CarName : Txt.T("car not recognised")) + (this.Demo ? Txt.T("  (demo)") : "") + (this.Shared ? Txt.T("  (VIN hidden)") : ""); }
 		}
 
 		// headOnly: leave the exchanges out, for lists.
@@ -75,12 +75,12 @@ namespace ZoneTool
 			using (StreamReader r = new StreamReader(f, Encoding.UTF8))
 			{
 				string first = r.ReadLine() ?? "";
-				if (!first.StartsWith(Magic)) { throw new InvalidDataException("This is not a session file."); }
-				if (first.Substring(Magic.Length).Trim() != "1") { throw new InvalidDataException("This session was made by a newer version of the program."); }
+				if (!first.StartsWith(Magic)) { throw new InvalidDataException(Txt.T("This is not a session file.")); }
+				if (first.Substring(Magic.Length).Trim() != "1") { throw new InvalidDataException(Txt.T("This session was made by a newer version of the program.")); }
 				Dictionary<string, object> h;
 				try { h = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(r.ReadLine() ?? ""); }
-				catch (Exception) { throw new InvalidDataException("The start of this session file is damaged."); }
-				if (h == null) { throw new InvalidDataException("The start of this session file is damaged."); }
+				catch (Exception) { throw new InvalidDataException(Txt.T("The start of this session file is damaged.")); }
+				if (h == null) { throw new InvalidDataException(Txt.T("The start of this session file is damaged.")); }
 				DateTimeOffset.TryParse(Json.Str(h, "started"), CultureInfo.InvariantCulture, DateTimeStyles.None, out s.Started);
 				s.App = Json.Str(h, "app");
 				s.Source = Json.Str(h, "source");
@@ -327,7 +327,7 @@ namespace ZoneTool
 			catch (Exception ex)
 			{
 				// A full disk must not stop the reading.
-				Problem = "The session can't be saved: " + ex.Message;
+				Problem = Txt.F("The session can't be saved: {0}", ex.Message);
 				if (file != null) { try { file.Dispose(); } catch (IOException) { } }
 				file = null;
 				clock = null;
@@ -469,7 +469,7 @@ namespace ZoneTool
 					no.Maybe = pack.At(m, false);
 					// Refusals only: somebody is there.
 					no.Answered = s.Items.Exists(delegate(Exchange e) { return e.Address == a && e.Answer.Length > 0; });
-					no.Faults = new CarFaults { Doubt = no.Answered ? "The module gave no list of fault codes." : "" };
+					no.Faults = new CarFaults { Doubt = no.Answered ? Txt.T("The module gave no list of fault codes.") : "" };
 					no.Layout = new CarLayout();
 					r.Add(no);
 					continue;
@@ -506,7 +506,7 @@ namespace ZoneTool
 			m = pack.Others.Find(at) ?? Ecus.Addresses.Find(at);
 			if (m != null) { return m; }
 			int i = address.IndexOf(':');
-			m = new CarModule { Id = "AT_" + address.Replace(':', '_'), Name = "Unit at address " + address.Substring(0, i), Tx = address.Substring(0, i), Rx = address.Substring(i + 1), Other = true, SpeaksKwp = true, SpeaksUds = true };
+			m = new CarModule { Id = "AT_" + address.Replace(':', '_'), Name = Txt.F("Unit at address {0}", address.Substring(0, i)), Tx = address.Substring(0, i), Rx = address.Substring(i + 1), Other = true, SpeaksKwp = true, SpeaksUds = true };
 			m.RawLayouts.Add(new CarLayout());
 			return m;
 		}
@@ -521,10 +521,10 @@ namespace ZoneTool
 			CarIdentity id = null;
 			if (s.Vin.Length == 17) { id = new CarIdentity { Vin = s.Vin, Answered = true }; CarRecognizer.Judge(id, null); if (id.Best == null || id.Best.Pack != pack) { id = null; } }
 			StringBuilder sb = new StringBuilder();
-			sb.AppendLine("Session of " + s.Title + ", " + s.Items.Count + " questions" + ((s.Damaged > 0) ? ", " + s.Damaged + " damaged lines left out" : ""));
-			foreach (SessionNote n in s.Notes) { if (n.Kind == "note") { sb.AppendLine("  " + s.Started.AddMilliseconds(n.Ms).ToString("HH:mm:ss") + "  " + n.Text); } }
+			sb.AppendLine(Txt.F("Session of {0}, {1} questions{2}", s.Title, s.Items.Count, (s.Damaged > 0) ? Txt.F(", {0} damaged lines left out", s.Damaged) : ""));
+			foreach (SessionNote n in s.Notes) { if (n.Kind == "note") { sb.AppendLine("  " + s.Started.AddMilliseconds(n.Ms).ToString("HH:mm:ss") + "  " + Txt.T(n.Text)); } }
 			sb.AppendLine();
-			sb.Append(CarReport.Car(SessionReader.Units(s, pack), true, "from the recording, " + s.Source, pack, id, s.Started));
+			sb.Append(CarReport.Car(SessionReader.Units(s, pack), true, Txt.F("from the recording, {0}", s.Source), pack, id, s.Started));
 			return sb.ToString();
 		}
 	}
@@ -544,13 +544,13 @@ namespace ZoneTool
 			if (x.Started > y.Started) { d.a = y; d.b = x; }
 			CarPack pack = SessionReader.PackOf(d.b);
 			if (pack.Any) { pack = SessionReader.PackOf(d.a); }
-			if (d.a.CarCode != d.b.CarCode && d.a.CarCode.Length > 0 && d.b.CarCode.Length > 0) { d.Warning = "These sessions are of different cars: " + d.a.CarName + " and " + d.b.CarName + "."; }
-			else if (d.a.Vin.Length == 17 && d.b.Vin.Length == 17 && !d.a.Shared && !d.b.Shared && d.a.Vin != d.b.Vin) { d.Warning = "The VINs differ: these are two cars, not one car at two times."; }
+			if (d.a.CarCode != d.b.CarCode && d.a.CarCode.Length > 0 && d.b.CarCode.Length > 0) { d.Warning = Txt.F("These sessions are of different cars: {0} and {1}.", d.a.CarName, d.b.CarName); }
+			else if (d.a.Vin.Length == 17 && d.b.Vin.Length == 17 && !d.a.Shared && !d.b.Shared && d.a.Vin != d.b.Vin) { d.Warning = Txt.T("The VINs differ: these are two cars, not one car at two times."); }
 			d.Compare(SessionReader.Units(d.a, pack), SessionReader.Units(d.b, pack));
 			return d;
 		}
 
-		private static string Name(CarUnit u) { return u.Unsure ? "Unidentified unit at " + u.Module.Tx : (u.Module.Kind.Length > 0 && u.Module.Home == null) ? u.Module.Kind : u.Module.Name; }
+		private static string Name(CarUnit u) { return u.Unsure ? Txt.F("Unidentified unit at {0}", u.Module.Tx) : (u.Module.Kind.Length > 0 && u.Module.Home == null) ? Txt.T(u.Module.Kind) : u.Module.Name; }
 
 		private void Compare(List<CarUnit> before, List<CarUnit> after)
 		{
@@ -558,37 +558,37 @@ namespace ZoneTool
 			{
 				CarUnit w = after.Find(delegate(CarUnit x) { return x.Module.Address == u.Module.Address; });
 				string who = Name(u);
-				if (w == null) { foreach (CarFault f in u.Faults.List) { this.Unsure.Add(who + ": " + Text(f) + " (the module wasn't asked the second time)"); } continue; }
-				if (u.Answered && !w.Answered) { this.Units.Add(who + ": answered before, doesn't answer any more"); }
-				if (!u.Answered && w.Answered) { this.Units.Add(Name(w) + ": didn't answer before, answers now"); }
+				if (w == null) { foreach (CarFault f in u.Faults.List) { this.Unsure.Add(Txt.F("{0}: {1} (the module wasn't asked the second time)", who, Text(f))); } continue; }
+				if (u.Answered && !w.Answered) { this.Units.Add(Txt.F("{0}: answered before, doesn't answer any more", who)); }
+				if (!u.Answered && w.Answered) { this.Units.Add(Txt.F("{0}: didn't answer before, answers now", Name(w))); }
 				if (!u.Answered && !w.Answered) { continue; }
-				if (u.Part.Length > 0 && w.Part.Length > 0 && u.Part != w.Part) { this.Units.Add(who + ": another module or software, part " + CarUnit.PartText(u.Part) + " became " + CarUnit.PartText(w.Part)); }
+				if (u.Part.Length > 0 && w.Part.Length > 0 && u.Part != w.Part) { this.Units.Add(Txt.F("{0}: another module or software, part {1} became {2}", who, CarUnit.PartText(u.Part), CarUnit.PartText(w.Part))); }
 				this.Codes(who, u.Faults, w.Faults);
 				if (u.Answered && w.Answered) { this.Values(who, u, w); }
 			}
 			foreach (CarUnit w in after)
 			{
 				if (before.Exists(delegate(CarUnit x) { return x.Module.Address == w.Module.Address; })) { continue; }
-				foreach (CarFault f in w.Faults.List) { this.Unsure.Add(Name(w) + ": " + Text(f) + " (the module wasn't asked the first time)"); }
+				foreach (CarFault f in w.Faults.List) { this.Unsure.Add(Txt.F("{0}: {1} (the module wasn't asked the first time)", Name(w), Text(f))); }
 			}
 		}
 
-		private static string Text(CarFault f) { return f.Number() + " " + ((f.Text.Length > 0) ? f.Text : "(no text known)") + ((f.Kind.Length > 0) ? " [" + f.Kind + "]" : ""); }
+		private static string Text(CarFault f) { return f.Number() + " " + ((f.Text.Length > 0) ? f.Text : Txt.T("(no text known)")) + ((f.Kind.Length > 0) ? " [" + Txt.T(f.Kind) + "]" : ""); }
 
 		private void Codes(string who, CarFaults u, CarFaults w)
 		{
 			foreach (CarFault f in u.List)
 			{
 				CarFault g = w.List.Find(delegate(CarFault x) { return x.Code == f.Code; });
-				if (g != null) { this.Still.Add(who + ": " + Text(g) + ((g.Kind != f.Kind) ? ", was " + f.Kind : "")); }
+				if (g != null) { this.Still.Add(who + ": " + Text(g) + ((g.Kind != f.Kind) ? Txt.F(", was {0}", Txt.T(f.Kind)) : "")); }
 				else if (w.Answered) { this.Gone.Add(who + ": " + Text(f)); }
-				else { this.Unsure.Add(who + ": " + Text(f) + " (no list of codes the second time)"); }
+				else { this.Unsure.Add(Txt.F("{0}: {1} (no list of codes the second time)", who, Text(f))); }
 			}
 			foreach (CarFault g in w.List)
 			{
 				if (u.List.Exists(delegate(CarFault x) { return x.Code == g.Code; })) { continue; }
 				if (u.Answered) { this.New.Add(who + ": " + Text(g)); }
-				else { this.Unsure.Add(who + ": " + Text(g) + " (no list of codes the first time)"); }
+				else { this.Unsure.Add(Txt.F("{0}: {1} (no list of codes the first time)", who, Text(g))); }
 			}
 		}
 
@@ -611,11 +611,11 @@ namespace ZoneTool
 					byte[] cu = v.Cut(r.Value, lu), cw = v.Cut(now, lw);
 					if (cu == null && cw == null) { continue; }
 					string tu = v.Text(cu), tw = v.Text(cw);
-					if (tu != tw) { parts.Add(v.Name + ": " + tu + " became " + tw); }
+					if (tu != tw) { parts.Add(Txt.F("{0}: {1} became {2}", v.Name, tu, tw)); }
 				}
-				if (parts.Count == 0) { parts.Add("bytes nobody has a name for"); }
+				if (parts.Count == 0) { parts.Add(Txt.T("bytes nobody has a name for")); }
 				foreach (string p in parts) { to.Add(who + ", " + p); }
-				to.Add("    raw, record " + r.Key + ": " + x + " became " + y);
+				to.Add(Txt.F("    raw, record {0}: {1} became {2}", r.Key, x, y));
 			}
 		}
 
@@ -631,21 +631,21 @@ namespace ZoneTool
 		public string Text()
 		{
 			StringBuilder sb = new StringBuilder();
-			sb.AppendLine("WHAT CHANGED");
-			sb.AppendLine("Before: " + this.a.Title);
-			sb.AppendLine("After:  " + this.b.Title);
-			if (this.Warning.Length > 0) { sb.AppendLine("CAREFUL: " + this.Warning); }
+			sb.AppendLine(Txt.T("WHAT CHANGED"));
+			sb.AppendLine(Txt.F("Before: {0}", this.a.Title));
+			sb.AppendLine(Txt.F("After:  {0}", this.b.Title));
+			if (this.Warning.Length > 0) { sb.AppendLine(Txt.F("CAREFUL: {0}", this.Warning)); }
 			sb.AppendLine();
-			sb.AppendLine(this.Gone.Count + " fault codes gone, " + this.New.Count + " new, " + this.Still.Count + " still there" + ((this.Unsure.Count > 0) ? ", " + this.Unsure.Count + " can't be compared" : "") + ".");
+			sb.AppendLine(Txt.F("{0} fault codes gone, {1} new, {2} still there{3}.", this.Gone.Count, this.New.Count, this.Still.Count, (this.Unsure.Count > 0) ? Txt.F(", {0} can't be compared", this.Unsure.Count) : ""));
 			sb.AppendLine();
-			Part(sb, "NEW FAULT CODES", this.New, "None.");
-			Part(sb, "STILL THERE", this.Still, "None.");
-			Part(sb, "GONE", this.Gone, "None.");
-			Part(sb, "CAN'T BE COMPARED", this.Unsure, "");
-			Part(sb, "MODULES", this.Units, "The same modules answered, with the same part numbers.");
-			Part(sb, "SETTINGS AND IDENTIFICATION", this.Settings, "Nothing changed in the records that were read both times.");
-			Part(sb, "LIVE VALUES (these change by themselves)", this.Live, "");
-			sb.AppendLine("Only what was read in both sessions is compared. Scan with \"Also read every value\" both times to compare settings.");
+			Part(sb, Txt.T("NEW FAULT CODES"), this.New, Txt.T("None."));
+			Part(sb, Txt.T("STILL THERE"), this.Still, Txt.T("None."));
+			Part(sb, Txt.T("GONE"), this.Gone, Txt.T("None."));
+			Part(sb, Txt.T("CAN'T BE COMPARED"), this.Unsure, "");
+			Part(sb, Txt.T("MODULES"), this.Units, Txt.T("The same modules answered, with the same part numbers."));
+			Part(sb, Txt.T("SETTINGS AND IDENTIFICATION"), this.Settings, Txt.T("Nothing changed in the records that were read both times."));
+			Part(sb, Txt.T("LIVE VALUES (these change by themselves)"), this.Live, "");
+			sb.AppendLine(Txt.T("Only what was read in both sessions is compared. Scan with \"Also read every value\" both times to compare settings."));
 			return sb.ToString();
 		}
 	}

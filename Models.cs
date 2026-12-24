@@ -25,7 +25,7 @@ namespace ZoneTool
 		// Token: 0x06000001 RID: 1 RVA: 0x00002050 File Offset: 0x00000250
 		public string L(string lang)
 		{
-			string s = (lang == "fi" && !string.IsNullOrEmpty(this.Fi)) ? this.Fi : this.En; if (!string.IsNullOrEmpty(s)) { int ci = s.IndexOf(" (CIROCCO", StringComparison.OrdinalIgnoreCase); if (ci >= 0) { s = s.Substring(0, ci); } } return s;
+			string s = (lang == "fi" && !string.IsNullOrEmpty(this.Fi) && this.Fi != this.En) ? this.Fi : Txt.T(this.En); if (!string.IsNullOrEmpty(s)) { int ci = s.IndexOf(" (CIROCCO", StringComparison.OrdinalIgnoreCase); if (ci >= 0) { s = s.Substring(0, ci); } } return s;
 		}
 
 		// Token: 0x04000001 RID: 1
@@ -43,7 +43,7 @@ namespace ZoneTool
 		// Token: 0x06000003 RID: 3 RVA: 0x00002094 File Offset: 0x00000294
 		public string L(string lang)
 		{
-			string s = (lang == "fi" && !string.IsNullOrEmpty(this.Fi)) ? this.Fi : this.En; if (!string.IsNullOrEmpty(s)) { int ci = s.IndexOf(" (CIROCCO", StringComparison.OrdinalIgnoreCase); if (ci >= 0) { s = s.Substring(0, ci); } } return s;
+			string s = (lang == "fi" && !string.IsNullOrEmpty(this.Fi) && this.Fi != this.En) ? this.Fi : Txt.T(this.En); if (!string.IsNullOrEmpty(s)) { int ci = s.IndexOf(" (CIROCCO", StringComparison.OrdinalIgnoreCase); if (ci >= 0) { s = s.Substring(0, ci); } } return s;
 		}
 
 		// Token: 0x04000004 RID: 4
@@ -120,7 +120,9 @@ namespace ZoneTool
 		public string Id;
 
 		// Token: 0x0400000C RID: 12
-		public string Name;
+		private string name;
+
+		public string Name { get { return Txt.T(this.name); } set { this.name = value; } }
 
 		// Token: 0x0400000D RID: 13
 		public List<Field> Fields = new List<Field>();

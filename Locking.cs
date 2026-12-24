@@ -16,7 +16,8 @@ namespace ZoneTool
 			InsideButton = 80, MaybeKeyLock = 18, MaybeKnobLock = 21;
 
 		public int Index;
-		public string Name;
+		private string name;
+		public string Name { get { return Txt.T(this.name); } }
 
 		// Shown in the window in three columns. On the 1007 the two sliding doors are the BSI's front doors.
 		public static readonly LockSignal[][] Columns = new LockSignal[][]
@@ -49,12 +50,12 @@ namespace ZoneTool
 
 		private static readonly Dictionary<int, string> names = MakeNames();
 
-		private static LockSignal S(int index, string name) { return new LockSignal { Index = index, Name = name }; }
+		private static LockSignal S(int index, string name) { return new LockSignal { Index = index, name = name }; }
 
 		private static Dictionary<int, string> MakeNames()
 		{
 			Dictionary<int, string> r = new Dictionary<int, string>();
-			foreach (LockSignal[] col in Columns) { foreach (LockSignal s in col) { r[s.Index] = s.Name; } }
+			foreach (LockSignal[] col in Columns) { foreach (LockSignal s in col) { r[s.Index] = s.name; } }
 			return r;
 		}
 
@@ -63,9 +64,9 @@ namespace ZoneTool
 		public static string NameOf(MappedParam p)
 		{
 			string n;
-			if (names.TryGetValue(p.Index, out n)) { return n; }
-			if (maybe.TryGetValue(p.Index, out n)) { return "Unnamed value " + p.Index + " (perhaps " + n + ")"; }
-			return Unnamed(p) ? ("Unnamed value " + p.Index) : Plain(p.Label);
+			if (names.TryGetValue(p.Index, out n)) { return Txt.T(n); }
+			if (maybe.TryGetValue(p.Index, out n)) { return Txt.F("Unnamed value {0} (perhaps {1})", p.Index, Txt.T(n)); }
+			return Unnamed(p) ? (Txt.F("Unnamed value {0}", p.Index)) : Txt.T(Plain(p.Label));
 		}
 
 		// PSA-RE's wording is long: "High frequency remote control: press on button 1".
@@ -74,16 +75,16 @@ namespace ZoneTool
 		// "Active", "Yes", "3 (no name known)" ...
 		public static string Word(MappedParam p, int? v)
 		{
-			if (!v.HasValue) { return "not sent"; }
+			if (!v.HasValue) { return Txt.T("not sent"); }
 			if (p.Label.StartsWith("Number of high frequency")) { return v.Value.ToString(); }
 			foreach (Opt o in p.Values)
 			{
 				int n;
 				if (!int.TryParse(o.Val, System.Globalization.NumberStyles.HexNumber, null, out n) || n != v.Value) { continue; }
-				string w = (o.En == "NO") ? "No" : Plain(o.En);
+				string w = (o.En == "NO") ? Txt.T("No") : Txt.T(Plain(o.En));
 				return (p.Len >= 8) ? (v.Value + " (" + w + ")") : w;
 			}
-			return v.Value + ((p.Len >= 8 && !Unnamed(p)) ? " (no name known)" : "");
+			return v.Value + ((p.Len >= 8 && !Unnamed(p)) ? Txt.T(" (no name known)") : "");
 		}
 	}
 
@@ -125,7 +126,7 @@ namespace ZoneTool
 		// False for the M59/T3 family, where PSA-RE gives these records another layout.
 		public bool LayoutFits { get { return this.Variants.Count == 0 || Bsi2004Variants.LayoutOf(this.Variants) == "main"; } }
 
-		public string Short() { return "BSI part " + ((this.Part == null) ? "(not read)" : Bsi2004Variants.FormatPart(this.Part)) + ", supplier " + this.Supplier; }
+		public string Short() { return Txt.F("BSI part {0}, supplier {1}", (this.Part == null) ? Txt.T("(not read)") : Bsi2004Variants.FormatPart(this.Part), this.Supplier); }
 
 		// "" when the record is as long as the BSI's table says.
 		public string LengthProblem()
@@ -133,10 +134,10 @@ namespace ZoneTool
 			if (this.C8 == null || this.C8Bytes < 0) { return ""; }
 			if (this.C8.UnknownIndex >= 0)
 			{
-				return "The BSI's table holds value " + this.C8.UnknownIndex + ", whose size is unknown. Values after it can't be shown.";
+				return Txt.F("The BSI's table holds value {0}, whose size is unknown. Values after it can't be shown.", this.C8.UnknownIndex);
 			}
 			return (this.C8Bytes == this.C8.ByteCount) ? "" :
-				("Record C8 has " + this.C8Bytes + " bytes but the BSI's table adds up to " + this.C8.ByteCount + ". The values may be shifted, so don't trust them until this is explained.");
+				(Txt.F("Record C8 has {0} bytes but the BSI's table adds up to {1}. The values may be shifted, so don't trust them until this is explained.", this.C8Bytes, this.C8.ByteCount));
 		}
 
 		public string Describe()
@@ -144,17 +145,17 @@ namespace ZoneTool
 			StringBuilder sb = new StringBuilder();
 			sb.AppendLine(this.Short());
 			string[] k = Bsi2004Variants.Known1007Info(this.Part ?? "");
-			if (k != null) { sb.AppendLine("Sold for the 1007 (" + k[1] + ")."); }
+			if (k != null) { sb.AppendLine(Txt.F("Sold for the 1007 ({0}).", k[1])); }
 			sb.AppendLine((this.Variants.Count == 0)
-				? "PSA-RE doesn't list this part, so the names in this window are unconfirmed for this BSI."
-				: ("PSA-RE variants: " + string.Join(", ", this.Variants.ToArray())));
+				? Txt.T("PSA-RE doesn't list this part, so the names in this window are unconfirmed for this BSI.")
+				: (Txt.F("PSA-RE variants: {0}", string.Join(", ", this.Variants.ToArray()))));
 			if (this.C8 != null)
 			{
 				string bad = this.LengthProblem();
-				sb.AppendLine("Record C8 (locking): " + this.C8.Items.Count + " values, " + this.C8Bytes + " bytes. " + ((bad.Length > 0) ? bad : "The length matches the BSI's own table."));
+				sb.AppendLine(Txt.F("Record C8 (locking): {0} values, {1} bytes. {2}", this.C8.Items.Count, this.C8Bytes, (bad.Length > 0) ? bad : Txt.T("The length matches the BSI's own table.")));
 			}
-			Rows(sb, "REMOTE AND KEYS (record C7, read once at the start)", this.C7, this.C7Raw, RemoteRows);
-			Rows(sb, "LOCKING SETTINGS (record B2, read once at the start)", this.B2, this.B2Raw, OptionRows);
+			Rows(sb, Txt.T("REMOTE AND KEYS (record C7, read once at the start)"), this.C7, this.C7Raw, RemoteRows);
+			Rows(sb, Txt.T("LOCKING SETTINGS (record B2, read once at the start)"), this.B2, this.B2Raw, OptionRows);
 			return sb.ToString();
 		}
 
@@ -167,10 +168,10 @@ namespace ZoneTool
 			{
 				if (lay == null || raw == null || !lay.Has(i)) { continue; }
 				MappedParam p = lay.Find(i).Param;
-				sb.AppendLine("  " + LockSignal.Plain(p.Label) + ": " + LockSignal.Word(p, lay.Get(raw, i)));
+				sb.AppendLine("  " + Txt.T(LockSignal.Plain(p.Label)) + ": " + LockSignal.Word(p, lay.Get(raw, i)));
 				n++;
 			}
-			if (n == 0) { sb.AppendLine("  not sent by this BSI"); }
+			if (n == 0) { sb.AppendLine(Txt.T("  not sent by this BSI")); }
 		}
 	}
 
@@ -212,21 +213,21 @@ namespace ZoneTool
 			string a;
 			if (!this.Open(out a))
 			{
-				return (a.Length == 0) ? "The BSI doesn't answer. Is the ignition on?" : "The BSI refused to start a session (" + a + ").";
+				return (a.Length == 0) ? Txt.T("The BSI doesn't answer. Is the ignition on?") : Txt.F("The BSI refused to start a session ({0}).", a);
 			}
 			LockBsi b = new LockBsi();
 			b.Identify(this.Tr.Send("2180", new string[] { "6180", "7F21" }, 1500) ?? "");
-			if (!b.LayoutFits) { return b.Short() + " belongs to a family with another record layout, so its locking values can't be shown."; }
+			if (!b.LayoutFits) { return Txt.F("{0} belongs to a family with another record layout, so its locking values can't be shown.", b.Short()); }
 			Dictionary<int, List<int>> t = MappedLayout.ReadTable(this.Send, "C0");
-			if (t.Count == 0) { return "The BSI didn't give its parameter table, so its locking values can't be decoded."; }
+			if (t.Count == 0) { return Txt.T("The BSI didn't give its parameter table, so its locking values can't be decoded."); }
 			b.C8 = Layout("C8", t);
-			if (b.C8 == null) { return "This BSI's table has no locking record (C8)."; }
+			if (b.C8 == null) { return Txt.T("This BSI's table has no locking record (C8)."); }
 			b.C7 = Layout("C7", t);
 			if (b.C7 != null) { b.C7Raw = this.Read("C7", 1500); }
 			b.B2 = Layout("B2", MappedLayout.ReadTable(this.Send, "B0"));
 			if (b.B2 != null) { b.B2Raw = this.Read("B2", 1500); }
 			byte[] first = this.Read("C8", 1500);
-			if (first == null) { return "The BSI didn't send its locking record (C8)."; }
+			if (first == null) { return Txt.T("The BSI didn't send its locking record (C8)."); }
 			b.C8Bytes = first.Length;
 			lock (this.Gate) { this.bsi = b; }
 			int misses = 0;
@@ -248,7 +249,7 @@ namespace ZoneTool
 						if (i > 0) { this.Pause(this.RetryMs); }
 						back = this.Open(out a);
 					}
-					if (!back) { return this.Stopping ? "" : "The BSI stopped answering. It may have gone to sleep with the ignition off."; }
+					if (!back) { return this.Stopping ? "" : Txt.T("The BSI stopped answering. It may have gone to sleep with the ignition off."); }
 					misses = 0;
 				}
 				this.Pause(this.PauseMs);
@@ -271,7 +272,7 @@ namespace ZoneTool
 			if (this.last != null)
 			{
 				double gap = (s.At - this.last.At).TotalSeconds;
-				if (gap > 1.5) { r.Add("(no readings for " + gap.ToString("0.0") + " s)"); }
+				if (gap > 1.5) { r.Add(Txt.F("(no readings for {0} s)", gap.ToString("0.0"))); }
 				foreach (MappedLayout.Item it in s.Layout.Items)
 				{
 					int i = it.Param.Index;
@@ -380,7 +381,7 @@ namespace ZoneTool
 		// Empty when the step was accepted, otherwise what to do.
 		public string Record(int step, List<LockSample> s, bool endedUnlocked)
 		{
-			if (s.Count < MinSamples) { return "Not enough answers from the BSI during this step. Try it again."; }
+			if (s.Count < MinSamples) { return Txt.T("Not enough answers from the BSI during this step. Try it again."); }
 			this.rec[step] = s;
 			this.tries[step] = LockAttempt.Find(s);
 			this.unlocked[step] = endedUnlocked;
@@ -403,23 +404,23 @@ namespace ZoneTool
 			int[] all = new int[] { 0, 1, 2, 3, 4 }, remote = new int[] { StepRemote, StepRepeat };
 			if (this.Seen(LockSignal.CutOff, all))
 			{
-				r.Add("The BSI reports a FAULT on the cut-off that supplies the lock motors. Look at that first: its fuse, relay and wiring.");
+				r.Add(Txt.T("The BSI reports a FAULT on the cut-off that supplies the lock motors. Look at that first: its fuse, relay and wiring."));
 			}
 			if (this.Seen(LockSignal.Thermal, all))
 			{
-				r.Add("The BSI paused the locks because they were used too often (overheat protection). While that lasts it ignores commands. Leave the car alone for a while, then repeat the test.");
+				r.Add(Txt.T("The BSI paused the locks because they were used too often (overheat protection). While that lasts it ignores commands. Leave the car alone for a while, then repeat the test."));
 			}
 			if (this.Seen(LockSignal.RemoteUnknown, 0, 1, 3) && !this.Seen(LockSignal.RemoteKnown, 0, 1, 3))
 			{
-				r.Add("The BSI heard a remote but didn't recognise it. Resynchronise the remote (see the last page), then repeat the test.");
+				r.Add(Txt.T("The BSI heard a remote but didn't recognise it. Resynchronise the remote (see the last page), then repeat the test."));
 			}
 			if (this.rec[StepRemote] == null && this.rec[StepRepeat] == null)
 			{
-				r.Add("Record step 2 or 4: without an unlock by remote there is nothing to judge.");
+				r.Add(Txt.T("Record step 2 or 4: without an unlock by remote there is nothing to judge."));
 			}
 			else { this.JudgeRemote(r, remote); }
 			this.JudgeInside(r);
-			r.Add("This is what the recorded values suggest, not Peugeot's own test. Check the suspected part before you buy anything.");
+			r.Add(Txt.T("This is what the recorded values suggest, not Peugeot's own test. Check the suspected part before you buy anything."));
 			return r;
 		}
 
@@ -442,17 +443,17 @@ namespace ZoneTool
 				}
 			}
 			if (this.rec[StepKey] != null && this.unlocked[StepKey]) { good.Add(LockAttempt.Whole(this.rec[StepKey])); }
-			if (!any.Layout.Has(LockSignal.UnlockOrder)) { r.Add("This BSI doesn't send its lock and unlock orders, so the test can't tell who relocks the car."); return; }
+			if (!any.Layout.Has(LockSignal.UnlockOrder)) { r.Add(Txt.T("This BSI doesn't send its lock and unlock orders, so the test can't tell who relocks the car.")); return; }
 			if (!this.AnyTry(remote))
 			{
 				r.Add(endedUnlocked
-					? "The car unlocked, but the app saw no unlock order. The order was probably too short to catch, so this can't be judged. Repeat the step."
-					: "The app saw no unlock order after the remote. Either the BSI refused the command, the remote wasn't heard, or the order was too short to catch. Repeat the step once to be sure.");
+					? Txt.T("The car unlocked, but the app saw no unlock order. The order was probably too short to catch, so this can't be judged. Repeat the step.")
+					: Txt.T("The app saw no unlock order after the remote. Either the BSI refused the command, the remote wasn't heard, or the order was too short to catch. Repeat the step once to be sure."));
 				return;
 			}
 			if (failed.Count == 0)
 			{
-				r.Add("The remote unlock worked during the test, so the fault didn't show. Repeat the test when it does.");
+				r.Add(Txt.T("The remote unlock worked during the test, so the fault didn't show. Repeat the test when it does."));
 				return;
 			}
 
@@ -467,42 +468,40 @@ namespace ZoneTool
 			}
 			delay.Sort();
 			r.Add((delay.Count > 0)
-				? ("The BSI ordered the unlock and then ordered the car to LOCK again, about " + delay[delay.Count / 2].ToString("0.0") + " s later (" + delay.Count + " of " + failed.Count + " failed tries). So the BSI itself orders the relock; a lock is not just springing back.")
-				: "The BSI ordered the unlock and the app saw no lock order after it, yet the car stayed locked. That points at the locks not moving, more than at the BSI.");
+				? (Txt.F("The BSI ordered the unlock and then ordered the car to LOCK again, about {0} s later ({1} of {2} failed tries). So the BSI itself orders the relock; a lock is not just springing back.", delay[delay.Count / 2].ToString("0.0"), delay.Count, failed.Count))
+				: Txt.T("The BSI ordered the unlock and the app saw no lock order after it, yet the car stayed locked. That points at the locks not moving, more than at the BSI."));
 			bool hasL = any.Layout.Has(LockSignal.LeftInfo2) || any.Layout.Has(LockSignal.LeftInfo3);
 			bool hasR = any.Layout.Has(LockSignal.RightInfo2) || any.Layout.Has(LockSignal.RightInfo3);
 			if (!hasL || !hasR)
 			{
-				r.Add("This BSI doesn't report the position of " + ((hasL || hasR) ? ("the " + (hasL ? "right" : "left") + " lock") : "the two door locks") + ", so the test can't name the lock at fault. Listen at each door for the one that doesn't click.");
+				r.Add(Txt.F("This BSI doesn't report the position of {0}, so the test can't name the lock at fault. Listen at each door for the one that doesn't click.", (hasL || hasR) ? (Txt.F("the {0} lock", hasL ? Txt.T("right") : Txt.T("left"))) : Txt.T("the two door locks")));
 			}
 			else if ((left == 0) != (right == 0))
 			{
 				bool rightBad = right == 0;
-				string bad = rightBad ? "RIGHT" : "LEFT";
+				string bad = rightBad ? Txt.T("RIGHT") : Txt.T("LEFT");
 				bool provenOk = good.Exists(delegate(LockAttempt g) { return rightBad ? g.RightMoved : g.LeftMoved; });
-				r.Add("The " + bad + " lock never reported a change in the failed tries, while the other one did. That makes the " + bad.ToLowerInvariant()
-					+ " door the suspect: its lock (or the position switch in it), its locking actuator, the contact plates of that door, or its wiring."
-					+ (provenOk ? " In an unlock that worked, it did report a change. So its switch can work, and the lock is more likely sticking or making poor contact." : ""));
+				r.Add(Txt.F("The {0} lock never reported a change in the failed tries, while the other one did. That makes the {1} door the suspect: its lock (or the position switch in it), its locking actuator, the contact plates of that door, or its wiring.{2}", bad, bad.ToLowerInvariant(), provenOk ? Txt.T(" In an unlock that worked, it did report a change. So its switch can work, and the lock is more likely sticking or making poor contact.") : ""));
 			}
 			else if (left == 0)
 			{
 				bool some = good.Exists(delegate(LockAttempt g) { return g.LeftMoved || g.RightMoved; });
 				r.Add(some
-					? "Neither door lock reported a change in the failed tries, but one did in an unlock that worked. So neither lock moves on the failed orders: look at what the two share, such as the supply, fuse and relay, and a weak battery."
-					: "Neither door lock ever reported a change. Either both locks don't move, or this BSI doesn't use these values. Listen whether the doors click.");
+					? Txt.T("Neither door lock reported a change in the failed tries, but one did in an unlock that worked. So neither lock moves on the failed orders: look at what the two share, such as the supply, fuse and relay, and a weak battery.")
+					: Txt.T("Neither door lock ever reported a change. Either both locks don't move, or this BSI doesn't use these values. Listen whether the doors click."));
 			}
 			else
 			{
-				r.Add("Both door locks reported a change at least once in the failed tries (left " + left + ", right " + right + " of " + failed.Count + "). A lock that reports the wrong end position, or the boot lock, is then more likely than a lock that doesn't move. Compare the timelines below.");
+				r.Add(Txt.F("Both door locks reported a change at least once in the failed tries (left {0}, right {1} of {2}). A lock that reports the wrong end position, or the boot lock, is then more likely than a lock that doesn't move. Compare the timelines below.", left, right, failed.Count));
 			}
 			if (key > 0)
 			{
-				r.Add("In " + key + " failed tries a value came on that a related Peugeot BSI calls \"lock request by key\" or \"by locking knob\". If the name also holds for this car, a lock's own switch is telling the BSI to lock.");
+				r.Add(Txt.F("In {0} failed tries a value came on that a related Peugeot BSI calls \"lock request by key\" or \"by locking knob\". If the name also holds for this car, a lock's own switch is telling the BSI to lock.", key));
 			}
 			LockAttempt why = failed.Find(delegate(LockAttempt a) { return a.Relock.HasValue && a.ReasonAfter.HasValue; });
 			if (why != null)
 			{
-				r.Add("Reason for locking that the BSI gave after the relock: " + why.ReasonAfter.Value + ((why.ReasonAfter.Value == 1) ? " (remote)." : ((why.ReasonAfter.Value == 0) ? " (none given)." : " (no public name for this number).")));
+				r.Add(Txt.F("Reason for locking that the BSI gave after the relock: {0}{1}", why.ReasonAfter.Value, (why.ReasonAfter.Value == 1) ? Txt.T(" (remote).") : ((why.ReasonAfter.Value == 0) ? Txt.T(" (none given).") : Txt.T(" (no public name for this number)."))));
 			}
 		}
 
@@ -519,34 +518,34 @@ namespace ZoneTool
 			bool pressed = this.Seen(LockSignal.InsideButton, StepInside);
 			bool ordered = s.Exists(delegate(LockSample x) { return x.On(LockSignal.LockOrder) || x.On(LockSignal.UnlockOrder); });
 			r.Add(!pressed
-				? "The BSI didn't see the inside lock button. Either the press was too short to catch, or the button, its wiring or its plug is at fault."
+				? Txt.T("The BSI didn't see the inside lock button. Either the press was too short to catch, or the button, its wiring or its plug is at fault.")
 				: (ordered
-					? "The BSI saw the inside lock button and gave the locks an order, so the button works."
-					: "The BSI saw the inside lock button but gave no order. That is normal while it believes the car was locked from outside, so the button itself works."));
+					? Txt.T("The BSI saw the inside lock button and gave the locks an order, so the button works.")
+					: Txt.T("The BSI saw the inside lock button but gave no order. That is normal while it believes the car was locked from outside, so the button itself works.")));
 		}
 
 		public string Report(LockBsi bsi, string source)
 		{
 			StringBuilder sb = new StringBuilder();
-			sb.AppendLine("Locking test, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + ", " + source);
+			sb.AppendLine(Txt.F("Locking test, {0}, {1}", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), source));
 			sb.AppendLine();
-			sb.AppendLine("RESULT");
+			sb.AppendLine(Txt.T("RESULT"));
 			foreach (string f in this.Findings()) { sb.AppendLine("- " + f); }
 			for (int i = 0; i < Steps.Length; i++)
 			{
 				sb.AppendLine();
-				sb.AppendLine("STEP " + (i + 1) + ": " + Steps[i]);
-				if (this.rec[i] == null) { sb.AppendLine("  not recorded"); continue; }
-				sb.AppendLine("  You said it ended " + (this.unlocked[i] ? "UNLOCKED." : "LOCKED."));
+				sb.AppendLine(Txt.F("STEP {0}: {1}", i + 1, Txt.T(Steps[i])));
+				if (this.rec[i] == null) { sb.AppendLine(Txt.T("  not recorded")); continue; }
+				sb.AppendLine(Txt.F("  You said it ended {0}", this.unlocked[i] ? Txt.T("UNLOCKED.") : Txt.T("LOCKED.")));
 				LockSample first = this.rec[i][0];
-				sb.AppendLine("  Start: C8=" + Hex.ToStr(first.Raw, first.Raw.Length));
+				sb.AppendLine(Txt.F("  Start: C8={0}", Hex.ToStr(first.Raw, first.Raw.Length)));
 				List<string> on = new List<string>();
 				foreach (MappedLayout.Item it in first.Layout.Items)
 				{
 					int? v = first.Get(it.Param.Index);
 					if (v.HasValue && v.Value != 0 && !LockSignal.Unnamed(it.Param)) { on.Add(LockSignal.NameOf(it.Param) + ": " + LockSignal.Word(it.Param, v)); }
 				}
-				sb.AppendLine("  Not zero at the start: " + ((on.Count == 0) ? "nothing" : string.Join(", ", on.ToArray())));
+				sb.AppendLine(Txt.F("  Not zero at the start: {0}", (on.Count == 0) ? Txt.T("nothing") : string.Join(", ", on.ToArray())));
 				LockChanges ch = new LockChanges();
 				int lines = 0;
 				foreach (LockSample x in this.rec[i])
@@ -556,7 +555,7 @@ namespace ZoneTool
 					sb.AppendLine("  " + (x.At - first.At).TotalSeconds.ToString("0.00").PadLeft(6) + " s  " + string.Join(", ", c.ToArray()));
 					lines++;
 				}
-				if (lines == 0) { sb.AppendLine("  nothing changed"); }
+				if (lines == 0) { sb.AppendLine(Txt.T("  nothing changed")); }
 			}
 			if (bsi != null)
 			{

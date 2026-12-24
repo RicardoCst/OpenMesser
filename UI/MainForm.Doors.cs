@@ -34,7 +34,7 @@ namespace ZoneTool
 
 		private void ShowLocks()
 		{
-			if (Data.MappedParams.Count == 0) { MessageBox.Show("bsi-mapped-params.json is missing. Unzip the whole package again."); return; }
+			if (Data.MappedParams.Count == 0) { MessageBox.Show(Txt.T("bsi-mapped-params.json is missing. Unzip the whole package again.")); return; }
 			this.WithCable(delegate(ITransport t)
 			{
 				using (LockForm f = new LockForm(t, t is DemoTransport, this.L)) { f.ShowDialog(this); }
@@ -48,7 +48,7 @@ namespace ZoneTool
 			if (this.busy) { return; }
 			if (this.trans == null || !this.trans.IsOpen)
 			{
-				MessageBox.Show((this.lang == "fi") ? "Ei yhteytt\u00e4." : "Not connected. Pick J2534 (or Demo to try it without a car) and press Connect first.");
+				MessageBox.Show(Txt.T("Not connected. Pick J2534 (or Demo to try it without a car) and press Connect first."));
 				return;
 			}
 			this.busy = true;
@@ -85,16 +85,15 @@ namespace ZoneTool
 		private void AddDoorRow()
 		{
 			if (this.curMod == null) { return; }
-			bool fi = this.lang == "fi";
 			if (this.curMod.Id == DoorModuleId)
 			{
-				this.AddWindowRow(fi ? "Liukuovet: live ja testi\u2026" : "Live door view and door test\u2026",
-					"Watch the doors move, learn which lock contact state means shut, identify the module. Only reads.", this.ShowDoors);
+				this.AddWindowRow(Txt.T("Live door view and door test\u2026"),
+					Txt.T("Watch the doors move, learn which lock contact state means shut, identify the module. Only reads."), this.ShowDoors);
 			}
 			else if (this.curMod.Id == "BSI2004")
 			{
-				this.AddWindowRow(fi ? "Keskuslukitus: live ja testi\u2026" : "Live locking view and test\u2026",
-					"Car relocks itself? See what the BSI orders and what each lock reports back. Only reads.", this.ShowLocks);
+				this.AddWindowRow(Txt.T("Live locking view and test\u2026"),
+					Txt.T("Car relocks itself? See what the BSI orders and what each lock reports back. Only reads."), this.ShowLocks);
 			}
 		}
 

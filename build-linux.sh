@@ -13,5 +13,7 @@ mcs -nologo -optimize+ -target:winexe -out:"$OUT/OpenMesser.exe" \
 cp zones.json dtc.json bsi-open-zones.json bsi-mapped-params.json bsi2004-variants.json "$OUT/"
 rm -rf "$OUT/packs"
 cp -r packs "$OUT/"
+rm -rf "$OUT/lang"
+cp -r lang "$OUT/"
 [ -f logo.png ] && cp logo.png "$OUT/" || true
 echo "Built $OUT/OpenMesser.exe"

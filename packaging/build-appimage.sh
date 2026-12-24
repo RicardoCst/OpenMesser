@@ -26,7 +26,7 @@ mkbundle --simple --deps -L /usr/lib/mono/4.5 \
   -o "$APPDIR/usr/lib/$APP/OpenMesser" build/OpenMesser.exe
 chmod +x "$APPDIR/usr/lib/$APP/OpenMesser"
 cp build/*.json "$APPDIR/usr/lib/$APP/"
-cp -r build/packs "$APPDIR/usr/lib/$APP/"
+cp -r build/packs build/lang "$APPDIR/usr/lib/$APP/"
 rm -rf "$APPDIR/usr/lib/$APP/packs/private"
 [ -f build/logo.png ] && cp build/logo.png "$APPDIR/usr/lib/$APP/" || true
 

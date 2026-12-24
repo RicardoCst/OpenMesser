@@ -19,69 +19,6 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 namespace ZoneTool
 {
-	// Token: 0x02000011 RID: 17
-	internal static class Flags
-	{
-		// Token: 0x06000058 RID: 88 RVA: 0x00004718 File Offset: 0x00002918
-		public static Bitmap Fi()
-		{
-			Bitmap bitmap = new Bitmap(28, 18);
-			using (Graphics graphics = Graphics.FromImage(bitmap))
-			{
-				graphics.Clear(Color.White);
-				using (SolidBrush solidBrush = new SolidBrush(Color.FromArgb(0, 53, 128)))
-				{
-					graphics.FillRectangle(solidBrush, 8, 0, 5, 18);
-					graphics.FillRectangle(solidBrush, 0, 7, 28, 5);
-				}
-				graphics.DrawRectangle(Pens.Silver, 0, 0, 27, 17);
-			}
-			return bitmap;
-		}
-
-		// Token: 0x06000059 RID: 89 RVA: 0x000047D4 File Offset: 0x000029D4
-		public static Bitmap Gb()
-		{
-			Bitmap bitmap = new Bitmap(28, 18);
-			using (Graphics graphics = Graphics.FromImage(bitmap))
-			{
-				graphics.SmoothingMode = SmoothingMode.AntiAlias;
-				graphics.Clear(Color.FromArgb(0, 33, 113));
-				Pen pen = new Pen(Color.White, 5f);
-				Pen pen2 = new Pen(Color.FromArgb(200, 16, 46), 2f);
-				graphics.DrawLine(pen, 0, 0, 28, 18);
-				graphics.DrawLine(pen, 28, 0, 0, 18);
-				graphics.DrawLine(pen2, 0, 0, 28, 18);
-				graphics.DrawLine(pen2, 28, 0, 0, 18);
-				graphics.FillRectangle(Brushes.White, 10, 0, 8, 18);
-				graphics.FillRectangle(Brushes.White, 0, 5, 28, 8);
-				using (SolidBrush solidBrush = new SolidBrush(Color.FromArgb(200, 16, 46)))
-				{
-					graphics.FillRectangle(solidBrush, 12, 0, 4, 18);
-					graphics.FillRectangle(solidBrush, 0, 7, 28, 4);
-				}
-				pen.Dispose();
-				pen2.Dispose();
-				graphics.DrawRectangle(Pens.Silver, 0, 0, 27, 17);
-			}
-			return bitmap;
-		}
-
-		// Token: 0x0600005A RID: 90 RVA: 0x00004950 File Offset: 0x00002B50
-		public static Bitmap Dim(Bitmap src)
-		{
-			Bitmap bitmap = new Bitmap(src.Width, src.Height);
-			using (Graphics graphics = Graphics.FromImage(bitmap))
-			{
-				ColorMatrix colorMatrix = new ColorMatrix();
-				colorMatrix.Matrix33 = 0.3f;
-				ImageAttributes imageAttributes = new ImageAttributes();
-				imageAttributes.SetColorMatrix(colorMatrix);
-				graphics.DrawImage(src, new Rectangle(0, 0, src.Width, src.Height), 0, 0, src.Width, src.Height, GraphicsUnit.Pixel, imageAttributes);
-			}
-			return bitmap;
-		}
-	}
 	// Token: 0x02000013 RID: 19
 	internal static class Theme
 	{
@@ -102,6 +39,26 @@ namespace ZoneTool
 				TextRenderer.DrawText(e.Graphics, e.SubItem.Text, l.Font, r, picked ? Color.White : green(e.Item, e.ColumnIndex) ? Theme.Green : l.ForeColor, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 			};
 		}
+
+		// Texts are longer in some languages: a button, label or box that is too narrow for its text gets smaller
+		// letters. Called when a window opens and when the language changes.
+		public static void Fit(Control parent)
+		{
+			foreach (Control c in parent.Controls)
+			{
+				Fit(c);
+				int room = c.ClientSize.Width - ((c is Button) ? 14 : (c is CheckBox) ? 18 : 0);
+				if (c.AutoSize || c.Text.Length == 0 || c.Text.IndexOf('\n') >= 0 || !(c is Button || c is CheckBox || (c is Label && !(c is LinkLabel) && !((Label)c).AutoEllipsis && c.Height < 2 * c.Font.Height))) { continue; }
+				Font first;
+				if (!full.TryGetValue(c, out first)) { first = c.Font; full.Add(c, first); }
+				Font f = first;
+				while (f.Size > 6.5f && TextRenderer.MeasureText(c.Text, f).Width > room) { f = new Font(first.FontFamily, f.Size - 0.5f, first.Style); }
+				if (!f.Equals(c.Font)) { c.Font = f; }
+			}
+		}
+
+		// The letters a control had at first, for when a shorter text comes back.
+		private static readonly ConditionalWeakTable<Control, Font> full = new ConditionalWeakTable<Control, Font>();
 
 		// Token: 0x0600005C RID: 92 RVA: 0x00004A10 File Offset: 0x00002C10
 		// Fonts are GDI objects; one shared instance per size instead of a new one per text box.

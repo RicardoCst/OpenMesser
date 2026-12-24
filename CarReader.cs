@@ -51,11 +51,11 @@ namespace ZoneTool
 
 		public string Who()
 		{
-			if (this.Unsure) { return "Unidentified unit at address " + this.Module.Tx + " (in this model that is usually: " + this.Module.Name + ")"; }
-			string p = (this.Part.Length > 0) ? "part " + PartText(this.Part) : "part number not read";
+			if (this.Unsure) { return Txt.F("Unidentified unit at address {0} (in this model that is usually: {1})", this.Module.Tx, this.Module.Name); }
+			string p = (this.Part.Length > 0) ? Txt.F("part {0}", PartText(this.Part)) : Txt.T("part number not read");
 			string tail;
-			if (this.Module.Home == null) { tail = this.Known ? "" : (this.Part.Length > 0) ? " (part number not in the open data)" : ""; }
-			else { tail = this.Module.Other ? " (equipment of other PSA cars, not in this car's pack)" : this.Known ? "" : (this.Module.Source.Length > 0) ? " (part number not in the pack)" : " (part number not in this car's pack)"; }
+			if (this.Module.Home == null) { tail = this.Known ? "" : (this.Part.Length > 0) ? Txt.T(" (part number not in the open data)") : ""; }
+			else { tail = this.Module.Other ? Txt.T(" (equipment of other PSA cars, not in this car's pack)") : this.Known ? "" : (this.Module.Source.Length > 0) ? Txt.T(" (part number not in the pack)") : Txt.T(" (part number not in this car's pack)"); }
 			return this.Module.Name + ", " + p + tail;
 		}
 	}
@@ -195,11 +195,11 @@ namespace ZoneTool
 				if (asked.Other && u.Maybe.Count > 0) { u.Module = (u.Maybe.Count == 1) ? u.Maybe[0] : asked; }
 				else if (!asked.Other && asked.Home == null) { u.Maybe = new List<CarModule> { asked }; }
 				u.Layout = u.Module.Default;
-				if (u.Module.Home != null && u.Module.Layouts.Count > 1) { u.Note = "The pack has " + u.Module.Layouts.Count + " layouts for this module and doesn't list this part number, so the newest one is used."; }
-				else if (u.Module.Listed) { u.Note = "The open data doesn't list this part number. The names and scales of its most general version are used, so some values may be wrong."; }
+				if (u.Module.Home != null && u.Module.Layouts.Count > 1) { u.Note = Txt.F("The pack has {0} layouts for this module and doesn't list this part number, so the newest one is used.", u.Module.Layouts.Count); }
+				else if (u.Module.Listed) { u.Note = Txt.T("The open data doesn't list this part number. The names and scales of its most general version are used, so some values may be wrong."); }
 			}
 			if (u.Module.Source.Length > 0) { u.Note = (u.Module.Source + " " + u.Note).Trim(); }
-			if (u.Module.Other) { u.Note = (u.Maybe.Count > 1) ? "Several types fit this address and the part number doesn't say which one it is, so its values can't be shown." : "Only its address and name are known, so its values can't be shown."; }
+			if (u.Module.Other) { u.Note = (u.Maybe.Count > 1) ? Txt.T("Several types fit this address and the part number doesn't say which one it is, so its values can't be shown.") : Txt.T("Only its address and name are known, so its values can't be shown."); }
 			return u;
 		}
 
@@ -259,7 +259,7 @@ namespace ZoneTool
 				foreach (string cmd in new string[] { "19020C", "1902FF" })
 				{
 					string a = this.Ask(cmd, null, 2500);
-					raw.Add((a.Length == 0) ? "(no answer)" : a);
+					raw.Add((a.Length == 0) ? Txt.T("(no answer)") : a);
 					all = pack.ReadFaults(u.Maybe, (Hex.Find(a, "5902") >= 0) ? a.Substring(Hex.Find(a, "5902")) : (Hex.Find(a, "7F19") >= 0) ? a.Substring(a.LastIndexOf("7F19", StringComparison.Ordinal)) : "");
 					if (all.Answered || a.Length == 0) { break; }
 				}
@@ -271,7 +271,7 @@ namespace ZoneTool
 			for (int i = 0; i < 8 && !this.Stopping(); i++)
 			{
 				string a = this.Ask((i == 0) ? "17FF00" : "17FFFF", null, 1500);
-				if (i == 0 || Hex.Find(a, "57") >= 0) { raw.Add((a.Length == 0) ? "(no answer)" : a); }
+				if (i == 0 || Hex.Find(a, "57") >= 0) { raw.Add((a.Length == 0) ? Txt.T("(no answer)") : a); }
 				CarFaults f = pack.ReadFaults(u.Maybe, a);
 				if (i == 0) { all = f; if (f.List.Count == 0) { break; } continue; }
 				int before = all.List.Count;
@@ -365,7 +365,7 @@ namespace ZoneTool
 			CarLink link = this.talk.Open(this.job.Module);
 			if (link == null)
 			{
-				this.Tell(new CarEvent { Done = true, Text = this.job.Module.Name + " doesn't answer. Is the ignition on? Your car may not have this module." });
+				this.Tell(new CarEvent { Done = true, Text = Txt.F("{0} doesn't answer. Is the ignition on? Your car may not have this module.", this.job.Module.Name) });
 				return;
 			}
 			try
@@ -380,7 +380,7 @@ namespace ZoneTool
 					if (!this.ReadRecord(u, rec, 1500, link)) { u.Refused.Add(rec); }
 					else if (u.Module.Moves(rec)) { again.Add(rec); }
 				}
-				this.Tell(new CarEvent { Text = "All records read once.", Done = again.Count == 0 });
+				this.Tell(new CarEvent { Text = Txt.T("All records read once."), Done = again.Count == 0 });
 				int misses = 0;
 				while (again.Count > 0 && !this.Leave)
 				{
@@ -399,7 +399,7 @@ namespace ZoneTool
 							back = this.talk.Open(this.job.Module);
 						}
 						if (this.Leave) { return; }
-						if (back == null) { this.Tell(new CarEvent { Done = true, Text = u.Module.Name + " stopped answering." }); return; }
+						if (back == null) { this.Tell(new CarEvent { Done = true, Text = Txt.F("{0} stopped answering.", u.Module.Name) }); return; }
 						link = back;
 						misses = 0;
 					}
@@ -422,7 +422,7 @@ namespace ZoneTool
 				if (this.Leave) { return; }
 				if (done.Contains(m.Address)) { continue; }
 				done.Add(m.Address);
-				this.Tell(new CarEvent { Text = ((n >= own) ? "Searching for other equipment: " : "Asking: ") + m.Name });
+				this.Tell(new CarEvent { Text = ((n >= own) ? Txt.T("Searching for other equipment: ") : Txt.T("Asking: ")) + m.Name });
 				CarUnit u;
 				// Open data: an address can hold units of both protocols, so ask for the address, not for the unit.
 				CarModule at = (m.Home != null) ? m : Ecus.AddressOf(m);
@@ -452,7 +452,7 @@ namespace ZoneTool
 				}
 				if (!this.Stopping) { this.Tell(new CarEvent { Unit = u }); }
 			}
-			this.Tell(new CarEvent { Done = true, Text = "Finished." });
+			this.Tell(new CarEvent { Done = true, Text = Txt.T("Finished.") });
 		}
 	}
 }

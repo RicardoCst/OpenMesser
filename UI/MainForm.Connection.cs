@@ -69,7 +69,7 @@ namespace ZoneTool
 				}
 				catch (Exception ex) { this.L("J2534 registry: " + ex.Message); }
 				if (this.cbPort.Items.Count > 0) { this.cbPort.SelectedIndex = 0; }
-				else { this.L((this.lang == "fi") ? "J2534: yht\u00e4\u00e4n J2534-ajuria ei l\u00f6ytynyt (PassThruSupport.04.04)." : "J2534: no J2534 driver found in the registry (PassThruSupport.04.04). Install the adapter's driver first."); }
+				else { this.L(Txt.T("J2534: no J2534 driver found in the registry (PassThruSupport.04.04). Install the adapter's driver first.")); }
 				return;
 			}
 			foreach (string item in from x in Plat.PortNames()
@@ -99,7 +99,7 @@ namespace ZoneTool
 				foreach (string dev in Plat.PortNames())
 				{
 					string info = Plat.UsbInfo(dev);
-					this.L("Port " + dev + (info.Length > 0 ? ("  (" + info + ")") : ""));
+					this.L(Txt.F("Port {0}{1}", dev, info.Length > 0 ? ("  (" + info + ")") : ""));
 					if (text == null && Plat.LooksLikeArduino(info))
 					{
 						text = dev;
@@ -140,7 +140,7 @@ namespace ZoneTool
 				if (portNames.Length == 1)
 				{
 					text = portNames[0];
-					text2 = (this.lang == "fi") ? "ainoa portti" : "the only port";
+					text2 = Txt.T("the only port");
 				}
 			}
 			if (text != null)
@@ -150,18 +150,11 @@ namespace ZoneTool
 					this.cbPort.Items.Add(text);
 				}
 				this.cbPort.SelectedItem = text;
-				this.L(string.Concat(new string[]
-				{
-					"Autodetect: ",
-					text,
-					"  (",
-					text2,
-					")"
-				}));
+				this.L("Autodetect: " + text + "  (" + text2 + ")");
 			}
 			else
 			{
-				this.L((this.lang == "fi") ? "Autodetect: ei l\u00f6ytynyt Arduinoa." : "Autodetect: no Arduino found.");
+				this.L(Txt.T("Autodetect: no Arduino found."));
 			}
 		}
 
@@ -177,9 +170,9 @@ namespace ZoneTool
 					this.EndSession();
 					this.vin = "";
 					this.kwpBsi = false;
-					this.lblStatus.Text = this.T("noconn");
+					this.lblStatus.Text = Txt.T("Not connected");
 					this.lblStatus.ForeColor = Theme.Red;
-					this.btnConn.Text = this.T("conn");
+					this.btnConn.Text = Txt.T("Connect");
 					this.PopulateModules(Data.Modules);
 				}
 				else if (this.Demo())
@@ -189,18 +182,18 @@ namespace ZoneTool
 						Log = new Action<string>(this.L)
 					};
 					this.trans.Open(null);
-					this.lblStatus.Text = this.T("connto") + "Demo";
+					this.lblStatus.Text = Txt.T("Connected Demo");
 					this.lblStatus.ForeColor = Theme.Amber;
-					this.btnConn.Text = this.T("disc");
+					this.btnConn.Text = Txt.T("Disconnect");
 					this.DemoSession();
 					this.PopulateModules(Data.Modules);
-					this.L((this.lang == "fi") ? ("Demo: kaikki " + Data.Modules.Count + " ECU:ta ja zonet selattavissa ilman autoa (dummy-data).") : ("Demo: all " + Data.Modules.Count + " ECUs and zones browsable without a car (dummy data)."));
+					this.L(Txt.F("Demo: all {0} ECUs and zones browsable without a car (dummy data).", Data.Modules.Count));
 				}
 				else if (this.J2534Sel())
 				{
 					if (this.cbPort.SelectedItem == null)
 					{
-						MessageBox.Show((this.lang == "fi") ? "J2534-laitetta ei l\u00f6ytynyt. Asenna adapterin ajuri." : "No J2534 device found. Install the adapter's driver, then pick it in the list.");
+						MessageBox.Show(Txt.T("No J2534 device found. Install the adapter's driver, then pick it in the list."));
 						return;
 					}
 					J2534Transport jt = new J2534Transport
@@ -211,16 +204,16 @@ namespace ZoneTool
 					if (err != "")
 					{
 						this.trans = null;
-						MessageBox.Show(((this.lang == "fi") ? "Yhteysvirhe: " : "Connection error: ") + err);
-						this.lblStatus.Text = this.T("noconn");
+						MessageBox.Show(Txt.F("Connection error: {0}", err));
+						this.lblStatus.Text = Txt.T("Not connected");
 						this.lblStatus.ForeColor = Theme.Red;
 					}
 					else
 					{
 						this.trans = jt;
-						this.lblStatus.Text = this.T("connto") + this.ConnTarget();
+						this.lblStatus.Text = Txt.F("Connected {0}", this.ConnTarget());
 						this.lblStatus.ForeColor = Theme.Amber;
-						this.btnConn.Text = this.T("disc");
+						this.btnConn.Text = Txt.T("Disconnect");
 						Recorder.Start(Session.Folder, this.ConnTarget(), false);
 						this.DetectEcus();
 					}
@@ -230,7 +223,7 @@ namespace ZoneTool
 					string text;
 					if (this.cbPort.SelectedItem == null)
 					{
-						MessageBox.Show((this.lang == "fi") ? "Valitse sarjaportti." : "Select a serial port.");
+						MessageBox.Show(Txt.T("Select a serial port."));
 						return;
 					}
 					ArduinoTransport arduinoTransport = new ArduinoTransport
@@ -242,15 +235,15 @@ namespace ZoneTool
 					if (text != "")
 					{
 						this.trans = null;
-						MessageBox.Show(((this.lang == "fi") ? "Yhteysvirhe: " : "Connection error: ") + text);
-						this.lblStatus.Text = this.T("noconn");
+						MessageBox.Show(Txt.F("Connection error: {0}", text));
+						this.lblStatus.Text = Txt.T("Not connected");
 						this.lblStatus.ForeColor = Theme.Red;
 					}
 					else
 					{
-						this.lblStatus.Text = this.T("connto") + this.cbPort.SelectedItem.ToString();
+						this.lblStatus.Text = Txt.F("Connected {0}", this.cbPort.SelectedItem.ToString());
 						this.lblStatus.ForeColor = Theme.Green;
-						this.btnConn.Text = this.T("disc");
+						this.btnConn.Text = Txt.T("Disconnect");
 						Recorder.Start(Session.Folder, this.ConnTarget(), false);
 						this.DetectEcus();
 					}
@@ -259,7 +252,7 @@ namespace ZoneTool
 			catch (Exception ex)
 			{
 				this.trans = null;
-				MessageBox.Show(((this.lang == "fi") ? "Yhteysvirhe: " : "Connection error: ") + ex.Message);
+				MessageBox.Show(Txt.F("Connection error: {0}", ex.Message));
 			}
 		}
 
@@ -270,9 +263,9 @@ namespace ZoneTool
 		private string ConnTarget()
 		{
 			J2534Transport j = this.trans as J2534Transport;
-			if (j != null) { return "J2534 (read-only, " + j.PinsInUse + ")"; }
+			if (j != null) { return Txt.F("J2534 (read-only, {0})", j.PinsInUse); }
 			ReplayTransport r = this.trans as ReplayTransport;
-			if (r != null) { return "a recording of " + r.Session.Started.ToString("yyyy-MM-dd HH:mm"); }
+			if (r != null) { return Txt.F("a recording of {0}", r.Session.Started.ToString("yyyy-MM-dd HH:mm")); }
 			return (this.trans is DemoTransport) ? "Demo" : Convert.ToString(this.cbPort.SelectedItem);
 		}
 
@@ -293,6 +286,7 @@ namespace ZoneTool
 		// Token: 0x0600007E RID: 126 RVA: 0x00007D84 File Offset: 0x00005F84
 		private void SelectModule()
 		{
+			if (this.naming) { return; }
 			if (this.cbModule.SelectedIndex >= 0 && this.cbModule.SelectedIndex < this.shown.Count)
 			{
 				this.curMod = this.shown[this.cbModule.SelectedIndex];
@@ -303,13 +297,25 @@ namespace ZoneTool
 		}
 
 		// Token: 0x0600007F RID: 127 RVA: 0x00007E00 File Offset: 0x00006000
+		private static string ListName(Module m) { return m.Id + " \u2014 " + Txt.Unit(m.Name); }
+
+		// After another language was chosen. The picked unit and what was read of it stay.
+		private void NameModules()
+		{
+			this.naming = true;
+			try { for (int i = 0; i < this.shown.Count && i < this.cbModule.Items.Count; i++) { this.cbModule.Items[i] = ListName(this.shown[i]); } }
+			finally { this.naming = false; }
+		}
+
+		private bool naming;
+
 		private void PopulateModules(List<Module> mods)
 		{
 			this.shown = (mods ?? new List<Module>());
 			this.cbModule.Items.Clear();
 			foreach (Module module in this.shown)
 			{
-				this.cbModule.Items.Add(module.Id + " \u2014 " + module.Name);
+				this.cbModule.Items.Add(ListName(module));
 			}
 			if (this.cbModule.Items.Count > 0)
 			{
@@ -334,7 +340,7 @@ namespace ZoneTool
 				ITransport tr = this.trans;
 				new Thread(delegate()
 				{
-					this.Status((this.lang == "fi") ? "Tunnistetaan auto" : "Finding out which car this is");
+					this.Status(Txt.T("Finding out which car this is"));
 					this.Recognise(tr);
 					List<Module> all = Data.Modules;
 					List<Module> present = new List<Module>();
@@ -346,15 +352,7 @@ namespace ZoneTool
 						num++;
 						// A newer car (its BSI speaks UDS) has none of the modules of a one-file pack for a 2004 car.
 						if (module.Car != null && module.Asked.Home != null && !module.Asked.SpeaksUds && all.Any((Module b) => b.Id == "BSI" && probe.Present(b))) { continue; }
-						this.Status(string.Concat(new object[]
-						{
-							(this.lang == "fi") ? "Haetaan ECU " : "Probing ECU ",
-							num,
-							"/",
-							all.Count,
-							"  ",
-							module.Id
-						}));
+						this.Status(Txt.F("Probing ECU {0}/{1}  {2}", num, all.Count, module.Id));
 						probe.Ask(module);
 					}
 					present.AddRange(all.Where((Module m) => probe.Present(m)));
@@ -380,7 +378,7 @@ namespace ZoneTool
 										Rx = module2.Rx,
 										Mod = module2,
 										ModVin = mv,
-										Label = module2.Id + " (" + module2.Name + ")"
+										Label = module2.Id + " (" + Txt.Unit(module2.Name) + ")"
 									};
 									seen[pk] = vp;
 									if (mv != null && !string.Equals(mv, this.vin, StringComparison.OrdinalIgnoreCase))
@@ -414,26 +412,26 @@ namespace ZoneTool
 						if (present.Count == 0)
 						{
 							this.PopulateModules(all);
-							this.L((this.lang == "fi") ? "Ei tunnistettu ECU:ja v\u00e4yl\u00e4lt\u00e4 - n\u00e4ytet\u00e4\u00e4n kaikki." : "No ECUs detected on the bus - showing all.");
+							this.L(Txt.T("No ECUs detected on the bus - showing all."));
 						}
 						else
 						{
 							this.PopulateModules(present);
-							this.L(((this.lang == "fi") ? "L\u00f6ytyi " : "Found ") + present.Count + ((this.lang == "fi") ? " ohjainlaitetta v\u00e4yl\u00e4lt\u00e4." : " ECUs on the bus."));
+							this.L(Txt.F("Found {0} ECUs on the bus.", present.Count));
 						}
-						this.lblStatus.Text = ((this.trans != null && this.trans.IsOpen) ? (this.T("connto") + this.ConnTarget()) : this.T("noconn"));
+						this.lblStatus.Text = ((this.trans != null && this.trans.IsOpen) ? (Txt.F("Connected {0}", this.ConnTarget())) : (Txt.T("Not connected")));
 						this.lblStatus.ForeColor = ((this.trans != null && this.trans.IsOpen) ? Theme.Green : Theme.Red);
 						if (vinMiss.Count > 0)
 						{
 							List<VinPair> confirmed = new List<VinPair>();
 							foreach (VinPair vp2 in vinMiss)
 							{
-								string msg = (this.lang == "fi") ? (vp2.Label + "\n\nTallennettu VIN:  " + vp2.ModVin + "\nAuton VIN:          " + this.vin + "\n\nVIN ei t\u00e4sm\u00e4\u00e4. Paritetaanko t\u00e4m\u00e4 yksikk\u00f6 t\u00e4h\u00e4n autoon\n(kirjoitetaan auton VIN yksik\u00f6n F190-zoneen)?") : (vp2.Label + "\n\nStored VIN:  " + vp2.ModVin + "\nCar VIN:      " + this.vin + "\n\nVIN mismatch. Pair this unit to this car\n(write the car VIN to the unit's F190 zone)?");
+								string msg = Txt.F("{0}\n\nStored VIN:  {1}\nCar VIN:      {2}\n\nVIN mismatch. Pair this unit to this car\n(write the car VIN to the unit's F190 zone)?", vp2.Label, vp2.ModVin, this.vin);
 								if (vp2.Keys.Count == 0)
 								{
-									MessageBox.Show(msg + ((this.lang == "fi") ? "\n\n(Ei kirjoitusavainta t\u00e4lle yksik\u00f6lle - paritus ei ole mahdollista.)" : "\n\n(No write key for this unit - pairing is not possible.)"), (this.lang == "fi") ? "VIN ei t\u00e4sm\u00e4\u00e4" : "VIN mismatch", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+									MessageBox.Show(Txt.F("{0}\n\n(No write key for this unit - pairing is not possible.)", msg), Txt.T("VIN mismatch"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
 								}
-								else if (MessageBox.Show(msg, (this.lang == "fi") ? "VIN-paritus" : "VIN pairing", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+								else if (MessageBox.Show(msg, Txt.T("VIN pairing"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
 								{
 									confirmed.Add(vp2);
 								}
@@ -550,7 +548,7 @@ namespace ZoneTool
 								List<KeyValuePair<string, string>> list = new List<KeyValuePair<string, string>>();
 								list.Add(new KeyValuePair<string, string>("F190", text));
 								string str = this.SaveBackupRows(vinPair.Mod, list);
-								this.L(((this.lang == "fi") ? "Varmuuskopio (F190): " : "Backup (F190): ") + str);
+								this.L(Txt.F("Backup (F190): {0}", str));
 							}
 						}
 						catch (Exception ex)
@@ -559,7 +557,7 @@ namespace ZoneTool
 						}
 						if (!tr.Send("1003", null, 1200).Contains("5003"))
 						{
-							this.L((this.lang == "fi") ? (this.Er + " 1003 (" + vinPair.Label + ").") : ("ERROR 1003 (" + vinPair.Label + ")."));
+							this.L(Txt.F("ERROR 1003 ({0}).", vinPair.Label));
 						}
 						else
 						{
@@ -575,7 +573,7 @@ namespace ZoneTool
 									if (tr.Send("2704" + str2, null, 900).Contains("6704"))
 									{
 										flag = true;
-										this.L("Unlock OK (key " + text2 + ").");
+										this.L(Txt.F("Unlock OK (key {0}).", text2));
 										break;
 									}
 								}
@@ -583,7 +581,7 @@ namespace ZoneTool
 							if (!flag)
 							{
 								tr.Send("1001", null, 300);
-								this.L((this.lang == "fi") ? (this.Er + ": avausta ei saatu - v\u00e4\u00e4r\u00e4 avain? (" + vinPair.Label + ").") : ("ERROR: unlock failed - wrong key? (" + vinPair.Label + ")."));
+								this.L(Txt.F("ERROR: unlock failed - wrong key? ({0}).", vinPair.Label));
 							}
 							else
 							{
@@ -600,11 +598,11 @@ namespace ZoneTool
 									if (text5 != null && text5.Length >= vinHex.Length && text5.Substring(0, vinHex.Length).Equals(vinHex, StringComparison.OrdinalIgnoreCase))
 									{
 										num++;
-										this.L((this.lang == "fi") ? ("VIN paritettu: " + vinPair.Label + " -> " + carVin) : ("VIN paired: " + vinPair.Label + " -> " + carVin));
+										this.L(Txt.F("VIN paired: {0} -> {1}", vinPair.Label, carVin));
 									}
 									else
 									{
-										this.L((this.lang == "fi") ? ("TARKISTA VIN (" + vinPair.Label + "): " + text5) : ("CHECK VIN (" + vinPair.Label + "): " + text5));
+										this.L(Txt.F("CHECK VIN ({0}): {1}", vinPair.Label, text5));
 									}
 								}
 							}
@@ -628,7 +626,7 @@ namespace ZoneTool
 				{
 					this.busy = false;
 					this.SetButtons(true);
-					MessageBox.Show((this.lang == "fi") ? ("VIN paritettu " + done + "/" + total + " yksikk\u00f6\u00f6n.") : ("VIN paired to " + done + "/" + total + " unit(s)."), (this.lang == "fi") ? "Valmis" : "Done");
+					MessageBox.Show(Txt.F("VIN paired to {0}/{1} unit(s).", done, total), Txt.T("Done"));
 				}));
 			})
 			{

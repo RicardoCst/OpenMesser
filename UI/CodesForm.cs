@@ -55,7 +55,7 @@ namespace ZoneTool
 		private bool scanFirst;
 
 		public CodesForm(ITransport tr, bool isDemo, CarModule firstModule, bool scanFirst, CarIdentity identity, Action<string> log)
-			: base("Codes and values: " + Cars.Current.Title, new string[] { "One module", "Full scan", "Look up a code", "How to read this" }, isDemo, log)
+			: base(Txt.F("Codes and values: {0}", Cars.Current.Title), new string[] { Txt.T("One module"), Txt.T("Full scan"), Txt.T("Look up a code"), Txt.T("How to read this") }, isDemo, log)
 		{
 			this.identity = (identity != null && identity.Best != null && identity.Guesses.Exists(delegate(CarGuess g) { return g.Pack == Cars.Current; })) ? identity : null;
 			this.scanFirst = scanFirst;
@@ -79,19 +79,19 @@ namespace ZoneTool
 			p.Controls.Add(this.pick);
 			this.who = this.Lbl("", 352, 13, 614, Theme.Text);
 			p.Controls.Add(this.who);
-			this.Head(p, "Fault codes", 12, 40, 200);
+			this.Head(p, Txt.T("Fault codes"), 12, 40, 200);
 			this.faults = this.Box(p, 10, 60, 956, 92);
-			this.Head(p, "Values", 12, 162, 60);
-			p.Controls.Add(this.Lbl("Search:", 90, 162, 52, Theme.Sub));
+			this.Head(p, Txt.T("Values"), 12, 162, 60);
+			p.Controls.Add(this.Lbl(Txt.T("Search:"), 90, 162, 52, Theme.Sub));
 			this.filter = new TextBox { Left = 144, Top = 158, Width = 220, BorderStyle = BorderStyle.FixedSingle, BackColor = Theme.Input, ForeColor = Theme.Text };
 			this.filter.TextChanged += delegate(object s, EventArgs e) { this.FillList(); };
 			p.Controls.Add(this.filter);
-			this.onlyChanged = new CheckBox { Left = 380, Top = 158, Width = 200, Height = 22, Text = "Only values that changed", ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat };
+			this.onlyChanged = new CheckBox { Left = 380, Top = 158, Width = 200, Height = 22, Text = Txt.T("Only values that changed"), ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat };
 			this.onlyChanged.CheckedChanged += delegate(object s, EventArgs e) { this.FillList(); };
 			p.Controls.Add(this.onlyChanged);
 			this.count = this.Lbl("", 590, 162, 230, Theme.Sub);
 			p.Controls.Add(this.count);
-			Button save = this.Btn("Save as text", 836, 156, 130, Theme.Card, Theme.Text);
+			Button save = this.Btn(Txt.T("Save as text"), 836, 156, 130, Theme.Card, Theme.Text);
 			save.Height = 24;
 			save.Click += delegate(object s, EventArgs e) { this.SaveModule(); };
 			p.Controls.Add(save);
@@ -100,10 +100,10 @@ namespace ZoneTool
 				Left = 10, Top = 186, Width = 956, Height = 368, View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = true, BorderStyle = BorderStyle.FixedSingle,
 				BackColor = Theme.Input, ForeColor = Theme.Text, HeaderStyle = ColumnHeaderStyle.Nonclickable, ShowItemToolTips = true
 			};
-			this.list.Columns.Add("What", 440);
-			this.list.Columns.Add("Now", 300);
-			this.list.Columns.Add("Last change", 90);
-			this.list.Columns.Add("Record", 96);
+			this.list.Columns.Add(Txt.T("What"), 440);
+			this.list.Columns.Add(Txt.T("Now"), 300);
+			this.list.Columns.Add(Txt.T("Last change"), 90);
+			this.list.Columns.Add(Txt.T("Record"), 96);
 			// Without this the list flickers at every update.
 			typeof(Control).GetProperty("DoubleBuffered", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(this.list, true, null);
 			p.Controls.Add(this.list);
@@ -111,32 +111,32 @@ namespace ZoneTool
 
 		private void BuildCar(Panel p)
 		{
-			this.scan = this.Btn("Scan the car", 10, 10, 170, Theme.Blue, Color.White);
+			this.scan = this.Btn(Txt.T("Scan the car"), 10, 10, 170, Theme.Blue, Color.White);
 			this.scan.Click += delegate(object s, EventArgs e) { this.AskCar(); };
 			p.Controls.Add(this.scan);
-			this.withValues = new CheckBox { Left = 196, Top = 13, Width = 300, Height = 22, Text = "Also read every value (takes a few minutes)", ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat };
+			this.withValues = new CheckBox { Left = 196, Top = 13, Width = 300, Height = 22, Text = Txt.T("Also read every value (takes a few minutes)"), ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat };
 			p.Controls.Add(this.withValues);
-			this.search = new CheckBox { Left = 504, Top = 13, Width = 326, Height = 22, Checked = true, Text = "Also search for unlisted modules (about 1 minute)", ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat };
+			this.search = new CheckBox { Left = 504, Top = 13, Width = 326, Height = 22, Checked = true, Text = Txt.T("Also search for unlisted modules (about 1 minute)"), ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat };
 			p.Controls.Add(this.search);
-			this.saveCar = this.Btn("Save report", 836, 10, 130, Theme.Card, Theme.Text);
+			this.saveCar = this.Btn(Txt.T("Save report"), 836, 10, 130, Theme.Card, Theme.Text);
 			this.saveCar.Enabled = false;
 			this.saveCar.Click += delegate(object s, EventArgs e) { this.SaveText("codes", "full-scan-" + ((this.pack.Code.Length > 0) ? this.pack.Code : "car"), ".txt", this.carReport.Text); };
 			p.Controls.Add(this.saveCar);
 			this.carReport = this.Box(p, 10, 48, 956, 506);
-			this.carReport.Text = "Asks every unit this car can have for its part number and its fault codes. Ignition on, engine off.";
+			this.carReport.Text = Txt.T("Asks every unit this car can have for its part number and its fault codes. Ignition on, engine off.");
 		}
 
 		private void BuildLookUp(Panel p)
 		{
-			p.Controls.Add(this.Lbl("Type a code (AD0C, 0405 or P0405) or words (position sensor). Works without a car.", 12, 12, 900, Theme.Text));
+			p.Controls.Add(this.Lbl(Txt.T("Type a code (AD0C, 0405 or P0405) or words (position sensor). Works without a car."), 12, 12, 900, Theme.Text));
 			this.lookFor = new TextBox { Left = 12, Top = 36, Width = 330, BorderStyle = BorderStyle.FixedSingle, BackColor = Theme.Input, ForeColor = Theme.Text };
 			p.Controls.Add(this.lookFor);
 			this.found = this.Box(p, 10, 68, 956, 486);
 			this.lookFor.TextChanged += delegate(object s, EventArgs e)
 			{
 				List<string> r = (this.lookFor.Text.Trim().Length < 3) ? new List<string>() : this.pack.LookUp(this.lookFor.Text, 500);
-				this.found.Text = (r.Count > 0) ? string.Join(Environment.NewLine, r.ToArray()) + ((r.Count >= 500) ? Environment.NewLine + "More than 500 found. Add a word." : "")
-					: (this.lookFor.Text.Trim().Length < 3) ? "" : "Nothing found.";
+				this.found.Text = (r.Count > 0) ? string.Join(Environment.NewLine, r.ToArray()) + ((r.Count >= 500) ? Txt.F("{0}More than 500 found. Add a word.", Environment.NewLine) : "")
+					: (this.lookFor.Text.Trim().Length < 3) ? "" : Txt.T("Nothing found.");
 			};
 		}
 
@@ -167,7 +167,7 @@ namespace ZoneTool
 
 		private void AskCar()
 		{
-			if (!this.Reading) { MessageBox.Show(this, "Press Start at the top first.", this.Text); return; }
+			if (!this.Reading) { MessageBox.Show(this, Txt.T("Press Start at the top first."), this.Text); return; }
 			this.StartScan();
 		}
 
@@ -178,9 +178,9 @@ namespace ZoneTool
 			this.scanning = true;
 			this.scan.Enabled = false;
 			this.saveCar.Enabled = false;
-			this.carReport.Text = "Reading\u2026";
+			this.carReport.Text = Txt.T("Reading\u2026");
 			this.reader.Ask(new CarJob { WithValues = this.withValues.Checked, Search = this.search.Checked });
-			this.message = "Scanning the car\u2026";
+			this.message = Txt.T("Scanning the car\u2026");
 			this.resting = true;
 		}
 
@@ -214,7 +214,7 @@ namespace ZoneTool
 			if (this.scanning || e.Job.Module != this.pick.SelectedItem) { return 0; }
 			if (e.Record != null) { this.ShowRecord(e); return 1; }
 			if (e.Unit != null) { this.ShowUnit(e.Unit); }
-			if (e.Text.Length > 0) { this.Log("Codes: " + e.Text); }
+			if (e.Text.Length > 0) { this.Log(Txt.F("Codes: {0}", e.Text)); }
 			if (e.Done) { this.message = e.Text; this.resting = true; }
 			if (e.Done && this.unit == null) { this.who.Text = e.Text; }
 			return 0;
@@ -223,9 +223,9 @@ namespace ZoneTool
 		private void ShowUnit(CarUnit u)
 		{
 			this.unit = u;
-			this.who.Text = u.Who() + ((u.Maybe.Count > 1) ? ". Pick the type you have below it in the list." : "");
+			this.who.Text = u.Who() + ((u.Maybe.Count > 1) ? Txt.T(". Pick the type you have below it in the list.") : "");
 			this.faults.Text = CarReport.Faults(u) + ((u.Note.Length > 0) ? u.Note : "");
-			this.Log("Codes: " + u.Who() + ", " + u.Faults.List.Count + " fault codes, raw " + u.FaultsRaw);
+			this.Log(Txt.F("Codes: {0}, {1} fault codes, raw {2}", u.Who(), u.Faults.List.Count, u.FaultsRaw));
 			foreach (CarFault f in u.Faults.List) { this.Log("  " + f.Line()); }
 		}
 
@@ -244,10 +244,10 @@ namespace ZoneTool
 				this.rows.AddRange(r);
 				foreach (Row x in r) { if (this.Wanted(x)) { this.list.Items.Add(this.Make(x)); } }
 				this.ShowCount();
-				if (e.Layout != null && e.Layout.UnknownIndex >= 0) { this.Log("Codes: record " + e.Record + ": size of value " + e.Layout.UnknownIndex + " unknown, later values left out"); }
+				if (e.Layout != null && e.Layout.UnknownIndex >= 0) { this.Log(Txt.F("Codes: record {0}: size of value {1} unknown, later values left out", e.Record, e.Layout.UnknownIndex)); }
 				else if (e.Layout != null && e.Layout.ByteCount != e.Data.Length)
 				{
-					this.faults.AppendText(Environment.NewLine + "Record " + e.Record + " has " + e.Data.Length + " bytes but the BSI's table adds up to " + e.Layout.ByteCount + ": don't trust its values.");
+					this.faults.AppendText(Txt.F("{0}Record {1} has {2} bytes but the BSI's table adds up to {3}: don't trust its values.", Environment.NewLine, e.Record, e.Data.Length, e.Layout.ByteCount));
 				}
 				return;
 			}
@@ -302,16 +302,16 @@ namespace ZoneTool
 
 		private string NameOf(Row x)
 		{
-			if (x.Value == null) { return "Whole record " + x.Record + " in hex"; }
+			if (x.Value == null) { return Txt.F("Whole record {0} in hex", x.Record); }
 			return x.Value.Name + ((x.Value.Group.Length > 0) ? "   (" + x.Value.Group + ")" : "");
 		}
 
 		private ListViewItem Make(Row x)
 		{
 			ListViewItem it = new ListViewItem(new string[] { this.NameOf(x), x.Now, x.Changed, x.Record });
-			it.ToolTipText = (x.Value == null) ? x.Now : x.Value.Name + "\n" + x.Now + ((x.Value.PsaName.Length > 0) ? "\nPSA name: " + x.Value.PsaName : "");
+			it.ToolTipText = (x.Value == null) ? x.Now : x.Value.Name + "\n" + x.Now + ((x.Value.PsaName.Length > 0) ? Txt.F("\nPSA name: {0}", x.Value.PsaName) : "");
 			if (x.Changed.Length > 0) { it.ForeColor = Theme.Green; }
-			else if (x.Value == null || x.Now == "not sent") { it.ForeColor = Theme.Sub; }
+			else if (x.Value == null || x.Now == Txt.T("not sent")) { it.ForeColor = Theme.Sub; }
 			x.Item = it;
 			return it;
 		}
@@ -333,17 +333,17 @@ namespace ZoneTool
 
 		private void ShowCount()
 		{
-			this.count.Text = (this.list.Items.Count == this.rows.Count) ? (this.rows.Count + " values") : (this.list.Items.Count + " of " + this.rows.Count + " values");
+			this.count.Text = (this.list.Items.Count == this.rows.Count) ? (Txt.F("{0} values", this.rows.Count)) : (Txt.F("{0} of {1} values", this.list.Items.Count, this.rows.Count));
 		}
 
 		private void SaveModule()
 		{
-			if (this.unit == null) { MessageBox.Show(this, "Nothing read yet.", this.Text); return; }
+			if (this.unit == null) { MessageBox.Show(this, Txt.T("Nothing read yet."), this.Text); return; }
 			StringBuilder sb = new StringBuilder();
-			sb.AppendLine(this.unit.Who() + "  (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ", " + (this.IsDemo ? "DEMO, invented car" : "read from the car") + ")");
-			sb.AppendLine().AppendLine("FAULT CODES").AppendLine(this.faults.Text).AppendLine("VALUES");
+			sb.AppendLine(this.unit.Who() + "  (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ", " + (this.IsDemo ? Txt.T("DEMO, invented car") : Txt.T("read from the car")) + ")");
+			sb.AppendLine().AppendLine(Txt.T("FAULT CODES")).AppendLine(this.faults.Text).AppendLine(Txt.T("VALUES"));
 			foreach (Row x in this.rows) { sb.AppendLine(x.Record + "  " + this.NameOf(x) + ": " + x.Now); }
-			if (this.changes.Count > 0) { sb.AppendLine().AppendLine("CHANGES").AppendLine(string.Join(Environment.NewLine, this.changes.ToArray())); }
+			if (this.changes.Count > 0) { sb.AppendLine().AppendLine(Txt.T("CHANGES")).AppendLine(string.Join(Environment.NewLine, this.changes.ToArray())); }
 			this.SaveText("codes", ((this.pack.Code == "A0") ? "1007" : this.pack.Code) + "-" + this.unit.Module.Id, ".txt", sb.ToString());
 		}
 
@@ -352,11 +352,11 @@ namespace ZoneTool
 		private void ShowCarEvent(CarEvent e)
 		{
 			if (!this.scanning || e.Record != null) { return; }
-			if (e.Text.Length > 0) { this.message = "Full scan. " + e.Text; }
+			if (e.Text.Length > 0) { this.message = Txt.F("Full scan. {0}", e.Text); }
 			if (e.Unit != null)
 			{
 				this.units.Add(e.Unit);
-				if (e.Unit.Answered) { this.Log("Codes: " + e.Unit.Who() + ", " + e.Unit.Faults.List.Count + " fault codes, raw " + e.Unit.FaultsRaw); }
+				if (e.Unit.Answered) { this.Log(Txt.F("Codes: {0}, {1} fault codes, raw {2}", e.Unit.Who(), e.Unit.Faults.List.Count, e.Unit.FaultsRaw)); }
 				this.ShowCar(false);
 			}
 			if (!e.Done) { return; }
@@ -364,21 +364,21 @@ namespace ZoneTool
 			this.scan.Enabled = true;
 			this.ShowCar(true);
 			Recorder.Note("note", "Full scan finished");
-			if (Recorder.CurrentPath.Length > 0) { this.Log("The scan is in the session " + System.IO.Path.GetFileName(Recorder.CurrentPath) + ". Compare it with a later one in Tools > Sessions."); }
+			if (Recorder.CurrentPath.Length > 0) { this.Log(Txt.F("The scan is in the session {0}. Compare it with a later one in Tools > Sessions.", System.IO.Path.GetFileName(Recorder.CurrentPath))); }
 			// Back to the module of the first page, so what it shows is live again.
 			this.AskModule();
 		}
 
 		private void ShowCar(bool finished)
 		{
-			this.carReport.Text = CarReport.Car(this.units, finished, this.IsDemo ? "DEMO, invented car" : (this.tr is ReplayTransport) ? "from a recording" : "read from the car", this.pack, this.identity);
+			this.carReport.Text = CarReport.Car(this.units, finished, this.IsDemo ? Txt.T("DEMO, invented car") : (this.tr is ReplayTransport) ? Txt.T("from a recording") : Txt.T("read from the car"), this.pack, this.identity);
 			this.saveCar.Enabled = this.units.Count > 0;
 		}
 	}
 
 	internal static class CodesHelp
 	{
-		public static string For(CarPack p) { return Text + p.KindsHelp() + (p.Private ? "\n\nTHIS CAR'S PACK\n" + p.Source + "\nIt is for your own use: please don't pass it on." : "\n\nSOURCE\n" + p.Source + "."); }
+		public static string For(CarPack p) { return Txt.Lines(Text) + p.KindsHelp() + (p.Private ? Txt.F("\n\nTHIS CAR'S PACK\n{0}\nIt is for your own use: please don't pass it on.", p.Source) : Txt.F("\n\nSOURCE\n{0}.", p.Source)); }
 
 		private const string Text =
 			"WHAT THIS IS\n" +

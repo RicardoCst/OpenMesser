@@ -88,7 +88,7 @@ namespace ZoneTool
 			}
 			catch (Exception ex)
 			{
-				why = "Reading stopped: " + ex.Message;
+				why = Txt.F("Reading stopped: {0}", ex.Message);
 			}
 			finally
 			{

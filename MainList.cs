@@ -56,7 +56,7 @@ namespace ZoneTool
 					list.Add(m);
 				}
 				m.OwnName = m.Name;
-				m.Name = c.Name;
+				m.Name = c.PlainName;
 				m.Car = m.Asked = c;
 				m.OwnZones = m.Zones;
 				CarModule unit = c;
@@ -82,7 +82,7 @@ namespace ZoneTool
 					string id = c.Node + "_" + pack.Code;
 					if (list.Exists(delegate(Module x) { return x.Id == id; })) { id += "_" + (uds ? "" : "K") + c.Tx; }
 					if (!uds) { kwp.Add(id); }
-					string name = (at.Count == 1) ? c.Name : c.Kind + " (" + at.Count + " types)";
+					string name = (at.Count == 1) ? c.PlainName : c.Kind + " (" + at.Count + " types)";
 					if (!uds && list.Exists(delegate(Module x) { return x.Name == name; })) { name += ", older electronics"; }
 					if (list.Exists(delegate(Module x) { return x.Name == name; })) { name += ", address " + c.Tx; }
 					Module m = new Module { Id = id, Name = name, Tx = c.Tx, Rx = c.Rx, Key = "", Trace = "no" };
@@ -105,7 +105,7 @@ namespace ZoneTool
 				foreach (CarValue v in l.Records[rec])
 				{
 					if (v.Index >= 0) { continue; }
-					z.Fields.Add(new Field { En = v.Name, Fi = v.Name, Type = "text", Mask = "FF", ByteStart = v.Byte, Car = v, Desc = (v.PsaName.Length > 0) ? "PSA name: " + v.PsaName : "" });
+					z.Fields.Add(new Field { En = v.PlainName, Fi = v.PlainName, Type = "text", Mask = "FF", ByteStart = v.Byte, Car = v, Desc = (v.PsaName.Length > 0) ? Txt.F("PSA name: {0}", v.PsaName) : "" });
 				}
 				zones.Add(z);
 			}
@@ -119,7 +119,7 @@ namespace ZoneTool
 			if (c.RecordNames.TryGetValue(rec, out known)) { return known; }
 			if (rec == "80" || rec == "81" || rec == "F080") { return "Identification"; }
 			List<string> groups = new List<string>();
-			foreach (CarValue v in vals) { if (v.Group.Length > 0 && !groups.Contains(v.Group)) { groups.Add(v.Group); } }
+			foreach (CarValue v in vals) { if (v.PlainGroup.Length > 0 && !groups.Contains(v.PlainGroup)) { groups.Add(v.PlainGroup); } }
 			if (groups.Count > 3) { groups.RemoveRange(3, groups.Count - 3); groups.Add("..."); }
 			return (groups.Count > 0) ? string.Join(", ", groups.ToArray()) : "Values";
 		}
@@ -140,12 +140,12 @@ namespace ZoneTool
 			CarModule real = pack.Identify(m.Tx, partRecord);
 			if (real != null && real != m.Car)
 			{
-				note = "This car has another module at this address: " + real.Name + ". Pick that one in the ECU list.";
+				note = Txt.F("This car has another module at this address: {0}. Pick that one in the ECU list.", real.Name);
 				return false;
 			}
 			m.Zones = ZonesOf(m, (real != null) ? m.Car.ByPart(partRecord) : m.Car.Default);
 			string part = CarPack.PartOf(partRecord);
-			if (real == null && part.Length > 0) { note = m.Id + ": part number " + part + " is not in the pack, so some values may be shown wrongly."; }
+			if (real == null && part.Length > 0) { note = Txt.F("{0}: part number {1} is not in the pack, so some values may be shown wrongly.", m.Id, part); }
 			if (m.Car.Source.Length > 0) { note = (note + " " + m.Car.Source).Trim(); }
 			return true;
 		}

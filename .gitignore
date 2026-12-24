@@ -10,6 +10,7 @@ maps_src/
 tools/*
 !tools/mk_packs.py
 !tools/vin_codes.py
+!tools/langs.py
 # data taken from Diagbox (proprietary) and packs for one's own car: never publish
 packs/private/
 car-1007.json

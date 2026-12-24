@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using ZoneTool;
 
@@ -92,6 +93,7 @@ internal static class Tests
 		Graph(tmp);
 		OwnPack(tmp);
 		Lists(root);
+		Languages(root, tmp);
 		Console.WriteLine(good + " checks passed, " + bad + " failed");
 		return (bad == 0) ? 0 : 1;
 	}
@@ -628,4 +630,71 @@ internal static class Tests
 			Same(MainList.For(l, p).Count, l.Count, p.Code + " list can be made again");
 		}
 	}
+
+	// Every language file in lang/ is found by itself, can't break a text, and leaves the results alone.
+	private static void Languages(string root, string tmp)
+	{
+		string own = Path.Combine(root, "lang"), extra = Path.Combine(tmp, "lang");
+		Txt.Load(new string[] { own });
+		Same(Txt.Problems, "", "language files load");
+		Same(Txt.All[0].Code, "en", "English comes first");
+		Same(Txt.All.Count, 1 + Directory.GetFiles(own, "*.json").Length - 1, "every file is a language, except the template");
+		Ok(Txt.Find("nl") != null && Txt.Find("fi") != null, "Dutch and Finnish are there");
+		object[] ten = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+		CarPack p = Cars.Find("A7");
+		CarModule[] all = Ecus.All.ToArray();
+		List<string> names = MainList.For(Data.Modules, p).ConvertAll(delegate(Module m) { return m.Name; });
+		List<CarUnit> units = Scan(new DemoCar(p), p, true, true);
+		string codes = Codes(CarReport.Car(units, true, "test", p, null));
+		foreach (Language x in Txt.All.ToArray())
+		{
+			foreach (KeyValuePair<string, string> t in x.Texts)
+			{
+				try { string.Format(t.Key, ten); } catch (FormatException) { continue; }
+				try { string.Format(t.Value, ten); good++; } catch (FormatException) { Ok(false, x.Code + ": braces are wrong in " + t.Value); }
+			}
+			Txt.Use(x.Code);
+			Same(string.Join("|", MainList.For(Data.Modules, p).ConvertAll(delegate(Module m) { return m.Name; }).ToArray()), string.Join("|", names.ToArray()), x.Code + ": the same units in the list");
+			Same(Codes(CarReport.Car(Scan(new DemoCar(p), p, true, true), true, "test", p, null)), codes, x.Code + ": the same codes in the report, in the same order");
+			foreach (CarModule m in all)
+			{
+				foreach (string c in m.Codes.Keys)
+				{
+					if (c.Length != 4) { continue; }
+					CarFault f = new CarFault { Code = c + "82", Text = p.FaultText(m, c + "82") };
+					if (!m.FailureTypes.ContainsKey("82") && !m.FailureTypes.ContainsKey(c + "/82")) { Ok(CarReport.AboutMessages(f), x.Code + ": " + c + "82 is about messages"); }
+					break;
+				}
+			}
+		}
+		Txt.Use("nl");
+		Same(Txt.T("Connect"), "Verbinden", "a text in Dutch");
+		Same(Txt.F("Codes: {0}, {1} fault codes, raw {2}", "a", 2, "b"), "Codes: a, 2 storingscodes, ruw b", "a text with values in Dutch");
+		Same(Txt.T("no such text"), "no such text", "a text without a translation stays English");
+		Same(Txt.Unit("Engine control unit or Radio, CMM type J34P"), "Motormodule of Radio, CMM type J34P", "the name of a unit in Dutch");
+		Same(Txt.Unit("Head unit (radio, phone, navigation), BTEL type RNEG"), "Hoofdunit (radio, telefoon, navigatie), BTEL type RNEG", "a name with a comma between brackets");
+		Same(Txt.Unit("Radio (3 types), older electronics, address 760"), "Radio (3 types), oudere elektronica, adres 760", "what the ECU list adds, in Dutch");
+		// A new language is one file, and a user's file wins from the program's own.
+		Directory.CreateDirectory(extra);
+		File.WriteAllText(Path.Combine(extra, "pt-br.json"), "{\"language\": \"Portugu\u00eas\", \"Connect\": \"Conectar\", \"Error: {0}\": \"Erro {\", \"Read\": \"\"}");
+		File.WriteAllText(Path.Combine(extra, "nl.json"), "{\"language\": \"Mijn Nederlands\", \"Connect\": \"Koppelen\"}");
+		File.WriteAllText(Path.Combine(extra, "sv.json"), "{\"language\": \"Svenska\" \"Connect\": \"Anslut\"}");
+		File.WriteAllText(Path.Combine(extra, "template.json"), "{}");
+		Txt.Load(new string[] { own, extra, Path.Combine(tmp, "nothing here") });
+		Same(Txt.Current.Name, "Mijn Nederlands", "the picked language stays picked when the files are read again");
+		Same(Txt.T("Connect"), "Koppelen", "a user's file wins");
+		Ok(Txt.Problems.StartsWith("sv.json: ") && Txt.Find("sv") == null, "a damaged file is reported and left out: " + Txt.Problems);
+		Txt.Use("pt-BR");
+		Same(Txt.Current.Name, "Portugu\u00eas", "a new file is a new language");
+		Same(Txt.T("Connect") + Txt.T("Read"), "ConectarRead", "an empty translation is English");
+		Same(Txt.F("Error: {0}", 5), "Error: 5", "a translation with a mistake gives the English text");
+		Txt.Use("xx");
+		Same(Txt.Current.Code, "en", "a language that is gone becomes English");
+		Txt.Load(new string[0]);
+	}
+
+	// The fault codes of a report, in the order they are in.
+	private static string Codes(string report) { return string.Join(" ", new List<Match>(Each(Regex.Matches(report, @"\b[PCBU][0-3][0-9A-F]{3}(-[0-9A-F]{2})?:"))).ConvertAll(delegate(Match m) { return m.Value; }).ToArray()); }
+
+	private static IEnumerable<Match> Each(MatchCollection l) { foreach (Match m in l) { yield return m; } }
 }
