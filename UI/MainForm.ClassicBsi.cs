@@ -25,7 +25,7 @@ namespace ZoneTool
 		private string PromptText(string label, string def)
 		{
 			string res = "";
-			Form f = new Form { Text = "Config Messer", Width = 420, Height = 170, StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, BackColor = Theme.Bg, ForeColor = Theme.Text };
+			Form f = new Form { Text = AppInfo.Name, Width = 420, Height = 170, StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, BackColor = Theme.Bg, ForeColor = Theme.Text };
 			Label l = new Label { Text = label, Left = 14, Top = 12, Width = 380, Height = 48, ForeColor = Theme.Text };
 			TextBox t = new TextBox { Left = 14, Top = 64, Width = 380, Text = def ?? "", BackColor = Theme.Input, ForeColor = Theme.Text };
 			Button ok = new Button { Text = "OK", Left = 214, Top = 95, Width = 85, Height = 28, DialogResult = DialogResult.OK, FlatStyle = FlatStyle.Flat, BackColor = Theme.Input, ForeColor = Theme.Text };
@@ -66,7 +66,7 @@ namespace ZoneTool
 			}
 			if (lay.UnknownIndex >= 0)
 			{
-				z.Name += " [EPATASMA: tuntematon param-indeksi, positiot epavarmoja]";
+				z.Name += " [" + ((this.lang == "fi") ? "ep\u00e4t\u00e4sm\u00e4: tuntematon parametri, sen j\u00e4lkeiset puuttuvat" : "value " + lay.UnknownIndex + " has an unknown size, later ones left out") + "]";
 			}
 			return z;
 		}
@@ -82,6 +82,13 @@ namespace ZoneTool
 				MessageBox.Show((this.lang == "fi") ? "Mapped-dataa ei ladattu (bsi-mapped-params.json)." : "No mapped data loaded.");
 				return;
 			}
+			// Only the 2004-era BSI has this table and these settings.
+			if (this.curMod.Id != "BSI2004")
+			{
+				MessageBox.Show((this.lang == "fi") ? "Vain 2004-sukupolven BSI." : "This is only for the older BSI generation, from about 2004 to 2010 (KWP2000).");
+				return;
+			}
+			bool demo = this.trans is DemoTransport;
 			this.busy = true;
 			this.SetButtons(false);
 			new Thread(delegate()
@@ -104,8 +111,12 @@ namespace ZoneTool
 					this.Tx("1081", 300);
 					if (tbl.Count == 0)
 					{
+						// Without the car's own table the places of the values are a guess. Such a guess must
+						// never end up in the settings list of a real car, where it could be written back.
+						string none = (this.lang == "fi") ? "BSI ei antanut 35-taulua, joten asetusten paikkoja ei tiedet\u00e4. Mit\u00e4\u00e4n ei lis\u00e4tty." : "The BSI didn't give its table (35), so the places of these settings aren't known. Nothing was added.";
+						if (!demo) { this.L(none); this.BeginInvoke(new Action(delegate() { MessageBox.Show(none); })); return; }
 						offline = true;
-						this.L("35-taulua ei saatu - offline-esikatselu (KAIKKI paramit, positiot approksimaatio).");
+						this.L((this.lang == "fi") ? "Demo: ei 35-taulua, paikat ovat arvioita." : "Demo: no table (35) from a car, so every setting is shown and the places are a guess.");
 					}
 					List<Zone> newZones = new List<Zone>();
 					foreach (KeyValuePair<string, List<MappedParam>> ze in Data.MappedParams)
@@ -132,12 +143,12 @@ namespace ZoneTool
 							this.curMod.Zones.Add(z);
 						}
 						this.PopulateModules(this.shown);
-						MessageBox.Show(((this.lang == "fi") ? "Mapped-zonet purettu: " : "Mapped zones built: ") + newZones.Count + " zonea, " + added + ((this.lang == "fi") ? " kenttaa." : " fields.") + (offline ? ((this.lang == "fi") ? "\n(OFFLINE-approksimaatio - positiot EPAVARMAT ilman ECU:ta)" : "\n(OFFLINE approximation - positions UNCERTAIN without the ECU)") : ""));
+						MessageBox.Show(((this.lang == "fi") ? "Mapped-zonet purettu: " : "Mapped zones built: ") + newZones.Count + ((this.lang == "fi") ? " zonea, " : " zones, ") + added + ((this.lang == "fi") ? " kentt\u00e4\u00e4." : " fields.") + (offline ? ((this.lang == "fi") ? "\n(Demo: paikat ovat arvioita ilman autoa)" : "\n(Demo: the places are a guess without a car)") : ""));
 					}));
 				}
 				catch (Exception ex)
 				{
-					this.L("Mapped VIRHE: " + ex.Message);
+					this.L("Mapped zones, " + this.Er + ": " + ex.Message);
 				}
 				finally
 				{

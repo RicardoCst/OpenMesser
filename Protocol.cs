@@ -55,11 +55,34 @@ namespace ZoneTool
 	// zone is KWP2000-on-CAN (21/61), a 4-hex zone is UDS (22/62). See Records for the other forms.
 	internal static class ProtocolCore
 	{
+		// "Busy, ask again" (7F xx 21). A unit that has just woken up answers this for a moment.
+		public static bool Busy(string answer, string request)
+		{
+			string a = answer ?? "";
+			return request.Length >= 2 && a.EndsWith("7F" + request.Substring(0, 2) + "21", StringComparison.OrdinalIgnoreCase) && a.Length % 2 == 0;
+		}
+
+		public const int BusyTries = 5;
+
+		// Sends a question, and sends it again while the unit says it is busy.
+		public static string Ask(ITransport tr, string cmd, string[] tokens, int ms, int tries, int waitMs)
+		{
+			string a = tr.Send(cmd, tokens, ms) ?? "";
+			for (int i = 1; i < tries && Busy(a, cmd); i++)
+			{
+				Thread.Sleep(waitMs);
+				a = tr.Send(cmd, tokens, ms) ?? "";
+			}
+			return a;
+		}
+
+		public static string Ask(ITransport tr, string cmd, string[] tokens, int ms) { return Ask(tr, cmd, tokens, ms, BusyTries, 200); }
+
 		// Read one zone; returns the data hex (without the service/zone echo) or null if the ECU did not answer OK.
 		public static string ReadZone(ITransport tr, string zone, int ms)
 		{
 			string req = Records.Request(zone), okPrefix = Records.Ok(zone), errPrefix = "7F" + req.Substring(0, 2);
-			string resp = tr.Send(req, new string[] { okPrefix, errPrefix }, ms);
+			string resp = Ask(tr, req, new string[] { okPrefix, errPrefix }, ms);
 			int at = Hex.Find(resp, okPrefix);
 			return (at < 0) ? null : resp.Substring(at + okPrefix.Length);
 		}
@@ -166,7 +189,12 @@ namespace ZoneTool
 			}
 			this.seen.TryGetValue(KeyOf(m, kwp), out own);
 			this.seen.TryGetValue(KeyOf(m, !kwp), out other);
-			return own == Reply.Opened || (own == Reply.Refused && other != Reply.Opened && car != Reply.Opened);
+			if (own != Reply.Refused) { return own == Reply.Opened; }
+			// A unit from the car's pack that opened in the other protocol counts too: "7F1012" from a 2004-era
+			// brake unit doesn't make it a newer one.
+			Reply car2;
+			this.seen.TryGetValue(m.Tx + ":" + m.Rx + ":car" + (kwp ? ":uds" : ""), out car2);
+			return other != Reply.Opened && car != Reply.Opened && car2 != Reply.Opened;
 		}
 	}
 	internal static class PinCalc

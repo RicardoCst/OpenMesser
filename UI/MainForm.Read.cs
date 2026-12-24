@@ -60,7 +60,7 @@ namespace ZoneTool
 		{
 			string answer;
 			this.closeCmd = EcuSession.Open(this.trans, this.curMod, 1200, out answer);
-			if (this.closeCmd == null) { this.L("VIRHE/ERROR " + this.curMod.Id + " -> " + answer); }
+			if (this.closeCmd == null) { this.L(this.Er + " " + this.curMod.Id + " -> " + answer); }
 			return this.closeCmd != null;
 		}
 
@@ -94,7 +94,7 @@ namespace ZoneTool
 						string close = EcuSession.Open(this.trans, mod, 1200, out answer);
 						if (close == null)
 						{
-							this.L("VIRHE/ERROR " + mod.Id + ": " + ((answer.Length > 0) ? answer : ((this.lang == "fi") ? "ei vastaa" : "no answer")) + ".");
+							this.L(this.Er + " " + mod.Id + ": " + ((answer.Length > 0) ? answer : ((this.lang == "fi") ? "ei vastaa" : "no answer")) + ".");
 						}
 						else if (!EcuSession.Fit(this.trans, mod, out note))
 						{
@@ -103,6 +103,7 @@ namespace ZoneTool
 						else
 						{
 							int num = 0;
+							bool deeper = false;
 							foreach (Zone zone in mod.Zones)
 							{
 								num++;
@@ -116,6 +117,12 @@ namespace ZoneTool
 									zone.Id
 								}));
 								ZoneView zoneView = this.ReadInto(zone, 700);
+								// Opened with 81: measurements may need a diagnostic session on top. Tried once.
+								if (zoneView == null && close == "82" && !deeper && mod.Asked != null && mod.Asked.Moves(zone.Id))
+								{
+									deeper = true;
+									if (Hex.Find(this.trans.Send("10C0", null, 500), "50C0") >= 0) { close = "1081"; zoneView = this.ReadInto(zone, 700); }
+								}
 								if (zoneView != null)
 								{
 									list.Add(zoneView);
@@ -136,7 +143,7 @@ namespace ZoneTool
 					}
 					catch (Exception ex)
 					{
-						this.L("VIRHE/ERROR read all: " + ex.Message);
+						this.L(this.Er + " read all: " + ex.Message);
 					}
 					this.BeginInvoke(new Action(delegate()
 					{
@@ -183,7 +190,7 @@ namespace ZoneTool
 						string close = EcuSession.Open(this.trans, mod, 1200, out answer);
 						if (close == null)
 						{
-							this.L("VIRHE/ERROR " + mod.Id + ": " + ((answer.Length > 0) ? answer : ((this.lang == "fi") ? "ei vastaa" : "no answer")) + ".");
+							this.L(this.Er + " " + mod.Id + ": " + ((answer.Length > 0) ? answer : ((this.lang == "fi") ? "ei vastaa" : "no answer")) + ".");
 						}
 						else if (!EcuSession.Fit(this.trans, mod, out note))
 						{
@@ -238,7 +245,7 @@ namespace ZoneTool
 					}
 					catch (Exception ex)
 					{
-						this.L("VIRHE/ERROR scan: " + ex.Message);
+						this.L(this.Er + " scan: " + ex.Message);
 					}
 					this.BeginInvoke(new Action(delegate()
 					{

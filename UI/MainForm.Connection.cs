@@ -140,7 +140,7 @@ namespace ZoneTool
 				if (portNames.Length == 1)
 				{
 					text = portNames[0];
-					text2 = "ainoa portti";
+					text2 = (this.lang == "fi") ? "ainoa portti" : "the only port";
 				}
 			}
 			if (text != null)
@@ -559,7 +559,7 @@ namespace ZoneTool
 						}
 						if (!tr.Send("1003", null, 1200).Contains("5003"))
 						{
-							this.L((this.lang == "fi") ? ("VIRHE 1003 (" + vinPair.Label + ").") : ("ERROR 1003 (" + vinPair.Label + ")."));
+							this.L((this.lang == "fi") ? (this.Er + " 1003 (" + vinPair.Label + ").") : ("ERROR 1003 (" + vinPair.Label + ")."));
 						}
 						else
 						{
@@ -583,14 +583,14 @@ namespace ZoneTool
 							if (!flag)
 							{
 								tr.Send("1001", null, 300);
-								this.L((this.lang == "fi") ? ("VIRHE: avausta ei saatu - v\u00e4\u00e4r\u00e4 avain? (" + vinPair.Label + ").") : ("ERROR: unlock failed - wrong key? (" + vinPair.Label + ")."));
+								this.L((this.lang == "fi") ? (this.Er + ": avausta ei saatu - v\u00e4\u00e4r\u00e4 avain? (" + vinPair.Label + ").") : ("ERROR: unlock failed - wrong key? (" + vinPair.Label + ")."));
 							}
 							else
 							{
 								string text4 = tr.Send("2EF190" + vinHex, null, 2500);
 								if (!text4.Contains("6EF190"))
 								{
-									this.L("VIRHE/ERROR F190: " + text4);
+									this.L(this.Er + " F190: " + text4);
 									tr.Send("1001", null, 300);
 								}
 								else
@@ -619,7 +619,7 @@ namespace ZoneTool
 						catch
 						{
 						}
-						this.L("VIRHE/ERROR pair: " + ex2.Message);
+						this.L(this.Er + " pair: " + ex2.Message);
 					}
 				}
 				int done = num;

@@ -53,14 +53,25 @@ namespace ZoneTool
 		// Token: 0x06000055 RID: 85 RVA: 0x000045A4 File Offset: 0x000027A4
 		public void SelectEcu(string tx, string rx)
 		{
+			this.at = tx;
 		}
 
 		// Token: 0x06000056 RID: 86 RVA: 0x000045A8 File Offset: 0x000027A8
 		public string Send(string cmd, string[] tokens, int maxMs)
 		{
 			cmd = (cmd ?? "").ToUpper();
-			string result;
-			if (cmd.StartsWith("1003"))
+			string result, kept;
+			// What was written is read back, or every write in Demo would look like a failed one.
+			bool uds = cmd.StartsWith("2E") && cmd.Length > 6;
+			if ((uds || (cmd.StartsWith("3B") && cmd.Length > 4)) && !cmd.StartsWith("2E2901"))
+			{
+				this.written[this.at + (uds ? "22" + cmd.Substring(2, 4) : "21" + cmd.Substring(2, 2))] = cmd.Substring(uds ? 6 : 4);
+			}
+			if (this.written.TryGetValue(this.at + cmd, out kept))
+			{
+				result = (cmd.StartsWith("22") ? "62" : "61") + cmd.Substring(2) + kept;
+			}
+			else if (cmd.StartsWith("1003"))
 			{
 				result = "5003";
 			}
@@ -129,5 +140,9 @@ namespace ZoneTool
 
 		// Token: 0x0400002D RID: 45
 		private bool open = false;
+
+		private string at = "";
+
+		private readonly Dictionary<string, string> written = new Dictionary<string, string>();
 	}
 }

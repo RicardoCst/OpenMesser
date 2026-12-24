@@ -132,6 +132,7 @@ namespace ZoneTool
 			public CarUnit Unit;
 			public CarLink Link;
 			public int Misses;
+			public readonly HashSet<string> Told = new HashSet<string>();   // refused records that were reported
 			public DateTime Later;           // lost: don't try before this time
 		}
 
@@ -164,7 +165,7 @@ namespace ZoneTool
 
 		private bool Ready(At_ a)
 		{
-			if (a.Link != null) { this.Tr.SelectEcu(a.Asked.Tx, a.Asked.Rx); return true; }
+			if (a.Link != null) { this.talk.Select(a.Asked); return true; }
 			if (DateTime.Now < a.Later) { return false; }
 			a.Link = this.talk.Open(a.Asked);
 			if (a.Link == null)
@@ -206,8 +207,11 @@ namespace ZoneTool
 						MappedLayout lay = this.talk.LayoutOf(a.Unit, r.Value);
 						DateTime at = DateTime.Now;
 						byte[] d = this.talk.Read(r.Value, 500);
+						if (d == null && a.Unit.Module.Moves(r.Value) && this.talk.Deeper(a.Link, a.Unit.Module)) { d = this.talk.Read(r.Value, 500); }
+						bool refused = d == null && this.talk.Refusal.Length > 0;
+						if (refused && a.Told.Add(r.Value)) { this.Add(new GraphEvent { Asked = r.Key, Text = a.Unit.Module.Name + " refuses record " + r.Value + " (" + this.talk.Refusal + ")." }); }
 						this.Add(new GraphEvent { At = at, Asked = r.Key, Unit = a.Unit, Record = r.Value, Data = d, Layout = lay });
-						if (d != null) { a.Misses = 0; }
+						if (d != null || refused) { a.Misses = 0; }
 						// It may have dropped the session: open it again the next time.
 						else if (++a.Misses >= 3) { a.Link = null; }
 						this.Pause(this.PauseMs);
@@ -221,7 +225,7 @@ namespace ZoneTool
 				foreach (At_ a in this.units.Values)
 				{
 					if (a.Link == null) { continue; }
-					this.Tr.SelectEcu(a.Asked.Tx, a.Asked.Rx);
+					this.talk.Select(a.Asked);
 					this.talk.Close(a.Link);
 				}
 			}

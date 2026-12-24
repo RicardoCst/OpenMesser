@@ -121,6 +121,11 @@ def fault_texts(doc):
     if fts.l: r['fts'] = fts.l
     return r
 
+# PSA-RE leaves out that these are sent low byte first. Seen on a real 2-Tronic gearbox (Peugeot 1007, 2009).
+LOW_FIRST = {('AEE2004.ev_BVA_BVMP', r) for r in ('D2', 'D3', 'D5')}
+
+def low_first(vs): return [dict(v, r=1) if v.get('l', 1) > 1 and v['k'] == 'n' else v for v in vs]
+
 def ecu(job):
     key, e, recs, dtcs, addr = job
     sets, pool, use = Sets(), Sets(), []           # use: record, layout, None or a test for the variant
@@ -134,9 +139,10 @@ def ecu(job):
         if (doc.get('kind') == 'live' and not (old and rec[0] == '8')) or (old and (rec[0] == 'C' or (rec[0] == 'D' and doc.get('kind') != 'config'))): live.append(rec)
         if doc.get('kind') == 'identification': idr.append(rec)
         vs = doc.get('variants')
-        use.append((rec, pool.add(values(doc, nm, sets)), matcher(vs) if vs else None, False))
+        fix = low_first if (key, rec) in LOW_FIRST else list
+        use.append((rec, pool.add(fix(values(doc, nm, sets))), matcher(vs) if vs else None, False))
         for a in doc.get('alternatives') or []:
-            if a.get('variants'): use.append((rec, pool.add(values(a, nm, sets)), matcher(a['variants']), True))
+            if a.get('variants'): use.append((rec, pool.add(fix(values(a, nm, sets))), matcher(a['variants']), True))
     groups = collections.OrderedDict()
     for vn, v in (e.get('variants') or {}).items():
         if not v.get('parts'): continue
