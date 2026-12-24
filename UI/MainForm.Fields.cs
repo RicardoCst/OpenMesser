@@ -146,7 +146,6 @@ namespace ZoneTool
 				foreach (Control oldRow in oldRows) { oldRow.Dispose(); }
 				if (this.views == null || this.views.Count == 0)
 				{
-					bool fi = this.lang == "fi";
 					Label intro1 = new Label
 					{
 						AutoSize = false,
@@ -157,7 +156,7 @@ namespace ZoneTool
 						BackColor = Theme.Card,
 						ForeColor = Theme.Cyan,
 						Font = new Font(FontFamily.GenericSansSerif, 13f, FontStyle.Bold),
-						Text = fi ? "OpenMesser \u2013 n\u00e4in se toimii" : "OpenMesser \u2013 how it works"
+						Text = Txt.T("OpenMesser \u2013 how it works")
 					};
 					Label intro2 = new Label
 					{
@@ -169,7 +168,7 @@ namespace ZoneTool
 						BackColor = Theme.Card,
 						ForeColor = Theme.Text,
 						Font = new Font(FontFamily.GenericSansSerif, 10f, FontStyle.Regular),
-						Text = this.IntroText(fi)
+						Text = string.Join("\n\n", Txt.Each(Intro))
 					};
 					this.pnlFields.Controls.Add(intro1);
 					this.pnlFields.Controls.Add(intro2);
@@ -187,7 +186,7 @@ namespace ZoneTool
 						BackColor = Theme.Card,
 						Padding = new Padding(8, 4, 0, 0),
 						AutoEllipsis = true,
-						Text = ((this.lang == "fi") ? "Diagbox-telekoodaus (viite): " : "Diagbox telecoding (ref): ") + text
+						Text = Txt.F("Diagbox telecoding (ref): {0}", text)
 					};
 					this.fieldTips.SetToolTip(label, (text.Length > 1200) ? (text.Substring(0, 1200) + "\u2026") : text);
 					this.pnlFields.Controls.Add(label);
@@ -278,7 +277,7 @@ namespace ZoneTool
 								Text = v.Zone.Id + "  " + field.L(this.lang),
 								AutoEllipsis = true
 							};
-							this.fieldTips.SetToolTip(label2, (string.IsNullOrEmpty(field.Desc) ? "" : (field.Desc + "\n")) + "raw: " + v.OrigHex);
+							this.fieldTips.SetToolTip(label2, Txt.F("{0}raw: {1}", string.IsNullOrEmpty(field.Desc) ? "" : (field.Desc + "\n"), v.OrigHex));
 							panel2.Controls.Add(label2);
 							Control control = this.BuildControl(v, field, 450, 400);
 							panel2.Controls.Add(control);
@@ -299,7 +298,7 @@ namespace ZoneTool
 								Top = 8,
 								Width = 430,
 								ForeColor = Theme.Sub,
-								Text = v.Zone.Id + "  " + v.Zone.Name + "  (raw)",
+								Text = Txt.F("{0}  {1}  (raw)", v.Zone.Id, v.Zone.Name),
 								AutoEllipsis = true
 							});
 							TextBox textBox = new TextBox
@@ -331,7 +330,7 @@ namespace ZoneTool
 						BackColor = Theme.Panel,
 						Padding = new Padding(8, 4, 0, 0),
 						AutoEllipsis = true,
-						Text = ((this.lang == "fi") ? (hidden + " raakazonea piilotettu \u2013 poista 'Vain selke\u00e4t' n\u00e4hd\u00e4ksesi ne.") : (hidden + " raw-only zones hidden \u2013 uncheck 'Decoded only' to see them."))
+						Text = Txt.F("{0} raw-only zones hidden \u2013 uncheck 'Decoded only' to see them.", hidden)
 					};
 					this.pnlFields.Controls.Add(hideNote);
 				}
@@ -340,35 +339,17 @@ namespace ZoneTool
 			}
 		}
 
-		private string IntroText(bool fi)
+		private static readonly string[] Intro = new string[]
 		{
-			if (fi)
-			{
-				return "\u2022  Valitse yhteystapa (Arduino tai J2534) ja paina Yhdist\u00e4. Ohjelma tunnistaa auton.\n" +
-					"    Tai valitse Demo ja selaa kaikkia ohjainlaitteita ja zoneja ilman autoa.\n\n" +
-					"\u2022  Koko auto kysyy kaikkien ohjainlaitteiden vikakoodit ja tekee yhden raportin.\n\n" +
-					"\u2022  Yksi ohjainlaite (ECU): valitse se yl\u00e4reunan pudotusvalikosta.\n\n" +
-					"\u2022  Lue  \u2013  hakee ECU:n kaikki konfiguraatiozonet. Kentt\u00e4 n\u00e4kyy kytkimen\u00e4, pudotusvalikkona\n" +
-					"    tai hex-kentt\u00e4n\u00e4; raaka hex n\u00e4kyy aina my\u00f6s dekoodaamattomille zoneille.\n\n" +
-					"\u2022  Muuta arvot ja paina Kirjoita. Varmuuskopio tehd\u00e4\u00e4n automaattisesti ennen jokaista\n" +
-					"    kirjoitusta (backup/<VIN>/<ECU>). Ei-varmistetuista ECU:ista tulee varoitus.\n\n" +
-					"\u2022  Lue DTC / Tyhjenn\u00e4 DTC k\u00e4sittelee vikakoodit.  Skannaa etsii piilotetut zonet.\n\n" +
-					"\u2022  Ty\u00f6kalut-valikko:  palauta konfiguraatio backupista.\n\n" +
-					"\u26a0  K\u00e4yt\u00e4 omalla vastuulla, vain omaan autoosi, vakaalla j\u00e4nnitteell\u00e4.";
-			}
-			return "\u2022  Pick an interface (Arduino or J2534), then press Connect. The program finds out which car it is.\n" +
-				"    Or pick Demo to browse every ECU and zone without a car.\n\n" +
-				"\u2022  Full scan asks every unit of the car for its fault codes and writes one report.\n\n" +
-				"\u2022  For one unit: select it from the drop-down at the top.\n\n" +
-				"\u2022  Read  \u2013  fetches all of the ECU's config zones. A field shows as a toggle, a drop-down\n" +
-				"    or a hex box; the raw hex is always shown, even for zones with no decoded fields.\n\n" +
-				"\u2022  Change the values and press Write. A backup is taken automatically before every\n" +
-				"    write (backup/<VIN>/<ECU>). Non-verified ECUs show a warning first.\n\n" +
-				"\u2022  Read DTC / Clear DTC handle fault codes.  Scan searches for hidden zones.\n\n" +
-				"\u2022  Tools menu:  live graphs, saved sessions, restore configuration from a backup.\n\n" +
-				"\u26a0  Use entirely at your own risk, on a car you own, with a stable power supply.";
-		}
-
+			"\u2022  Pick an interface (Arduino or J2534), then press Connect. The program finds out which car it is. Or pick Demo to browse every ECU and zone without a car.",
+			"\u2022  Full scan asks every unit of the car for its fault codes and writes one report.",
+			"\u2022  For one unit: select it from the drop-down at the top.",
+			"\u2022  Read  \u2013  fetches all of the ECU's config zones. A field shows as a toggle, a drop-down or a hex box; the raw hex is always shown, even for zones with no decoded fields.",
+			"\u2022  Change the values and press Write. A backup is taken automatically before every write (backup/<VIN>/<ECU>). Non-verified ECUs show a warning first.",
+			"\u2022  Read DTC / Clear DTC handle fault codes.  Scan searches for hidden zones.",
+			"\u2022  Tools menu:  live graphs, saved sessions, restore configuration from a backup.",
+			"\u26a0  Use entirely at your own risk, on a car you own, with a stable power supply."
+		};
 		// Token: 0x0600008E RID: 142 RVA: 0x00009E74 File Offset: 0x00008074
 		private const int CollapseAboveRows = 300;
 
@@ -388,7 +369,7 @@ namespace ZoneTool
 				header.Text = title;
 				return;
 			}
-			header.Text = (open ? "\u25BE  " : "\u25B8  ") + title + "   (" + list.Count + ((this.lang == "fi") ? " asetusta)" : " settings)");
+			header.Text = Txt.F("{0}{1}   ({2} settings)", open ? "\u25BE  " : "\u25B8  ", title, list.Count);
 			header.Cursor = Cursors.Hand;
 			header.Click += delegate(object s, EventArgs e)
 			{

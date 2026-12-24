@@ -19,7 +19,7 @@ namespace ZoneTool
 		public CarForm(CarIdentity id)
 		{
 			this.id = id;
-			this.Text = "Which car is this?";
+			this.Text = Txt.T("Which car is this?");
 			base.ClientSize = new Size(760, 560);
 			base.FormBorderStyle = FormBorderStyle.FixedDialog;
 			base.MaximizeBox = false;
@@ -27,11 +27,12 @@ namespace ZoneTool
 			base.ShowInTaskbar = false;
 			base.StartPosition = FormStartPosition.CenterParent;
 			this.Font = new Font(Plat.UiFont, 9f);
+			base.Load += delegate(object s, EventArgs e) { Theme.Fit(this); };
 			this.BackColor = Theme.Bg;
 			this.ForeColor = Theme.Text;
-			Label found = new Label { Left = 12, Top = 12, Width = 736, Height = 54, ForeColor = Theme.Text, Text = (id == null) ? "Connect first and the program finds out by itself. Or pick the car here: for a car that can't be recognised, or to look codes up without one." : id.Text() };
+			Label found = new Label { Left = 12, Top = 12, Width = 736, Height = 54, ForeColor = Theme.Text, Text = (id == null) ? Txt.T("Connect first and the program finds out by itself. Or pick the car here: for a car that can't be recognised, or to look codes up without one.") : id.Text() };
 			base.Controls.Add(found);
-			base.Controls.Add(new Label { Left = 12, Top = 75, Width = 60, Height = 18, Text = "Search:", ForeColor = Theme.Sub });
+			base.Controls.Add(new Label { Left = 12, Top = 75, Width = 60, Height = 18, Text = Txt.T("Search:"), ForeColor = Theme.Sub });
 			this.filter = new TextBox { Left = 74, Top = 72, Width = 300, BorderStyle = BorderStyle.FixedSingle, BackColor = Theme.Input, ForeColor = Theme.Text };
 			this.filter.TextChanged += delegate(object s, EventArgs e) { this.Fill(); };
 			base.Controls.Add(this.filter);
@@ -40,17 +41,17 @@ namespace ZoneTool
 				Left = 12, Top = 102, Width = 736, Height = 356, View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false, BorderStyle = BorderStyle.FixedSingle,
 				BackColor = Theme.Input, ForeColor = Theme.Text, HeaderStyle = ColumnHeaderStyle.Nonclickable, ShowItemToolTips = true
 			};
-			this.list.Columns.Add("Car", 300);
-			this.list.Columns.Add("Years", 90);
-			this.list.Columns.Add("PSA code", 74);
-			this.list.Columns.Add("Fits the connected car", 248);
+			this.list.Columns.Add(Txt.T("Car"), 300);
+			this.list.Columns.Add(Txt.T("Years"), 90);
+			this.list.Columns.Add(Txt.T("PSA code"), 74);
+			this.list.Columns.Add(Txt.T("Fits the connected car"), 248);
 			this.list.SelectedIndexChanged += delegate(object s, EventArgs e) { this.ShowAbout(); };
-			Theme.DarkList(this.list, delegate(ListViewItem it, int c) { return it.SubItems[3].Text.Length > 0 && it.SubItems[3].Text != "less likely"; });
+			Theme.DarkList(this.list, delegate(ListViewItem it, int c) { return it.SubItems[3].Text.Length > 0 && it.SubItems[3].Text != Txt.T("less likely"); });
 			this.list.DoubleClick += delegate(object s, EventArgs e) { this.Take(); };
 			base.Controls.Add(this.list);
 			this.about = new Label { Left = 12, Top = 466, Width = 736, Height = 48, ForeColor = Theme.Sub };
 			base.Controls.Add(this.about);
-			Button ok = Make("Use this car", 520, Theme.Blue, Color.White), no = Make("Cancel", 638, Theme.Card, Theme.Text);
+			Button ok = Make(Txt.T("Use this car"), 520, Theme.Blue, Color.White), no = Make(Txt.T("Cancel"), 638, Theme.Card, Theme.Text);
 			ok.Click += delegate(object s, EventArgs e) { this.Take(); };
 			no.DialogResult = DialogResult.Cancel;
 			base.Controls.Add(ok);
@@ -81,7 +82,7 @@ namespace ZoneTool
 				string hay = (string.Join(" ", p.Names.ToArray()) + " " + p.Code + " " + p.Years).ToLowerInvariant();
 				if (Array.Exists(words, delegate(string w) { return hay.IndexOf(w, StringComparison.Ordinal) < 0; })) { continue; }
 				CarGuess g = (this.id == null) ? null : this.id.Guesses.Find(delegate(CarGuess x) { return x.Pack == p; });
-				ListViewItem it = new ListViewItem(new string[] { p.Name, p.Years, p.Code, (g == null) ? "" : (g == this.id.Best && !this.id.Tie) ? this.id.Certainty : (g.Score == this.id.Best.Score) ? "possible" : "less likely" }) { Tag = p, ToolTipText = string.Join("\n", p.Names.ToArray()) };
+				ListViewItem it = new ListViewItem(new string[] { p.Name, p.Years, p.Code, (g == null) ? "" : (g == this.id.Best && !this.id.Tie) ? Txt.T(this.id.Certainty) : (g.Score == this.id.Best.Score) ? Txt.T("possible") : Txt.T("less likely") }) { Tag = p, ToolTipText = string.Join("\n", p.Names.ToArray()) };
 				this.list.Items.Add(it);
 				if (p == Cars.Current) { it.Selected = true; }
 			}
@@ -93,11 +94,11 @@ namespace ZoneTool
 
 		private void ShowAbout()
 		{
-			if (this.list.SelectedItems.Count == 0) { this.about.Text = "No car found with these words."; return; }
+			if (this.list.SelectedItems.Count == 0) { this.about.Text = Txt.T("No car found with these words."); return; }
 			CarPack p = (CarPack)this.list.SelectedItems[0].Tag;
-			if (p.Any) { this.about.Text = "Asks every known address and names a unit when its part number is known. Use this when your car isn't in the list."; return; }
+			if (p.Any) { this.about.Text = Txt.T("Asks every known address and names a unit when its part number is known. Use this when your car isn't in the list."); return; }
 			string also = string.Join(", ", p.Names.GetRange(1, Math.Min(5, p.Names.Count - 1)).ToArray());
-			this.about.Text = p.Modules.Count + " kinds of control unit known. " + ((also.Length > 0) ? "Also: " + also + ". " : "") + "Data: " + p.Source;
+			this.about.Text = Txt.F("{0} kinds of control unit known. {1}Data: {2}", p.Modules.Count, (also.Length > 0) ? Txt.F("Also: {0}. ", also) : "", p.Source);
 		}
 
 		private void Take()

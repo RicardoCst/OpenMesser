@@ -103,7 +103,7 @@ namespace ZoneTool
 		public static string SupplierName(string code)
 		{
 			string n;
-			return (code != null && suppliers.TryGetValue(code, out n)) ? n : ("unknown (" + code + ")");
+			return (code != null && suppliers.TryGetValue(code, out n)) ? n : Txt.F("unknown ({0})", code);
 		}
 
 		public static string SupplierKey(string code)

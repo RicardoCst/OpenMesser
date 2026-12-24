@@ -4,9 +4,16 @@ It reads fault codes, live values and settings of Peugeot, Citroën, DS and PSA-
 
 ## Download
 
-`OpenMesser-14.1-windows.zip`, for Windows 10 and 11. Unpack the whole folder and start `OpenMesser.exe`. Keep the `packs` folder and the `.json` files next to it. Pick **Demo** to try it without a car.
+`OpenMesser-14.2-windows.zip`, for Windows 10 and 11. Unpack the whole folder and start `OpenMesser.exe`. Keep the folders `packs` and `lang` and the `.json` files next to it. Pick **Demo** to try it without a car.
 
 The exe isn't signed, so Windows may warn about an unknown publisher. The SHA-256 of the exe is in `START-HERE.txt`.
+
+## New in 14.2
+
+- **Dutch.** Every button, message, report and help page. At the first start the program uses the language of Windows if it has it; pick another at the top right.
+- **A new language is one file.** *Tools > Add a language* makes a file with every text in it. Translate as much as you like, and pick it at the top right: no programming, no restart. See `LANGUAGES.md`.
+- All windows can be translated now. Before, the newer ones were English only. Finnish has the texts it had; the rest is English.
+- Fault-code texts and most names of values and settings come from the car data and stay English in every language.
 
 ## Fixed in 14.1
 
@@ -45,8 +52,8 @@ Version 14 read a real car for the first time, a 2009 Peugeot 1007. These are th
 ## What was tested
 
 - **On a real car:** version 14, on one 2009 Peugeot 1007 with a CHIPSOFT J2534 Pro on Windows.
-- **Not on a real car yet:** the fixes of 14.1, and every other model.
-- Version 14.1 was tested with invented cars of all 84 models and used in Demo mode on Linux.
+- **Not on a real car yet:** the fixes of 14.1, version 14.2, and every other model.
+- Version 14.2 was tested with invented cars of all 84 models and used in Demo mode on Linux.
 - Names and scales come from volunteers' projects and can be wrong for your car. When a part number isn't known, the program says so.
 - Not covered: older cars without CAN diagnostics, cars on Fiat platforms, and most units of the newest cars.
 

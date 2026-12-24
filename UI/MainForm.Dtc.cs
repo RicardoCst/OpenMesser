@@ -104,16 +104,7 @@ return list;
 						{
 							text5 = "";
 						}
-						list.Add(string.Concat(new string[]
-						{
-							text4,
-							(text5 != "") ? ("  " + text5) : "",
-							"   [FTB=",
-							text2.Substring(4, 2),
-							" status=",
-							text3,
-							"]"
-						}));
+						list.Add(text4 + ((text5 != "") ? ("  " + text5) : "") + "   [FTB=" + text2.Substring(4, 2) + " status=" + text3 + "]");
 						num2 += 8;
 					}
 					result = list;
@@ -143,7 +134,7 @@ return list;
 			};
 			if (items.Count == 0)
 			{
-				listBox.Items.Add((this.lang == "fi") ? "Ei vikakoodeja (puhdas)." : "No DTCs (clean).");
+				listBox.Items.Add(Txt.T("No DTCs (clean)."));
 			}
 			else
 			{
@@ -199,17 +190,17 @@ return list;
 						if (clear)
 						{
 							string text = this.Tx(((Module.IsKwp2004(this.curMod.Id))) ? "14FF00" : "14FFFFFF", 1500);
-							this.L(text.Contains("54") ? "DTC cleared (54)." : ("Clear: " + text));
+							this.L(text.Contains("54") ? Txt.T("DTC cleared (54).") : (Txt.F("Clear: {0}", text)));
 							Thread.Sleep(300);
 						}
 						string text2 = ProtocolCore.Ask(this.trans, Module.IsKwp2004(this.curMod.Id) ? "17FF00" : "19020C", null, 1500);
 						EcuSession.Close(this.trans, this.closeCmd);
 						this.L("DTC (" + this.curMod.Id + "): " + text2);
-						this.ShowDtc(((this.lang == "fi") ? "Vikakoodit: " : "DTCs: ") + this.curMod.Id, this.DtcDecode(text2), text2);
+						this.ShowDtc(Txt.F("DTCs: {0}", this.curMod.Id), this.DtcDecode(text2), text2);
 					}
 					else
 					{
-						MessageBox.Show((this.lang == "fi") ? "Moduuli ei avannut yhteytt\u00e4, joten sen vikakoodeja ei tiedet\u00e4. Katso loki." : "This unit didn't open a session, so its fault codes aren't known. See the log.", this.curMod.Id, MessageBoxButtons.OK, MessageBoxIcon.Information);
+						MessageBox.Show(Txt.T("This unit didn't open a session, so its fault codes aren't known. See the log."), this.curMod.Id, MessageBoxButtons.OK, MessageBoxIcon.Information);
 					}
 				}
 				catch (Exception ex)

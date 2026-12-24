@@ -30,7 +30,7 @@ namespace ZoneTool
 		private static int Main(string[] args)
 		{
 			bool smoke = args != null && args.Contains("--smoke-test");
-			Application.EnableVisualStyles(); Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); Application.ThreadException += delegate(object s, System.Threading.ThreadExceptionEventArgs e) { MessageBox.Show(e.Exception.ToString(), "Virhe"); };
+			Application.EnableVisualStyles(); Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); Application.ThreadException += delegate(object s, System.Threading.ThreadExceptionEventArgs e) { MessageBox.Show(e.Exception.ToString(), AppInfo.Name); };
 			Application.SetCompatibleTextRenderingDefault(false);
 			try
 			{
@@ -56,6 +56,8 @@ namespace ZoneTool
 			try { Data.LoadMappedParams(Plat.Res("bsi-mapped-params.json")); } catch { }
 			try { Bsi2004Variants.Load(Plat.Res("bsi2004-variants.json")); } catch { }
 			Cfg.Load();
+			Txt.Load();
+			Txt.Use((Cfg.Lang.Length > 0) ? Cfg.Lang : Txt.OfSystem());
 			// Packs in the user's data folder come on top of the ones that belong to the program.
 			Cars.Load(Path.Combine(Plat.AppDir, "packs"), Path.Combine(Plat.DataDir, "packs"));
 			Cars.Current = Cars.Find(Cfg.Car) ?? Cars.All.Find(delegate(CarPack p) { return p.Private; }) ?? Cars.AnyCar;

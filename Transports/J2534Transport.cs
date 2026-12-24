@@ -155,25 +155,25 @@ namespace ZoneTool
 			{
 				if (IntPtr.Size != 4)
 				{
-					return "J2534 needs the 32-bit (x86) build of this app; J2534 driver DLLs are 32-bit.";
+					return Txt.T("J2534 needs the 32-bit (x86) build of this app; J2534 driver DLLs are 32-bit.");
 				}
-				if (string.IsNullOrEmpty(port)) { return "No J2534 device selected."; }
+				if (string.IsNullOrEmpty(port)) { return Txt.T("No J2534 device selected."); }
 				bool want38 = port.EndsWith(Pins38);
 				string name = port.Replace(Pins38, "").Replace(Pins614, "");
 				J2534Device dev = null;
 				foreach (J2534Device d in ListDevices()) { if (d.Name == name) { dev = d; break; } }
-				if (dev == null) { return "J2534 device not found in the registry: " + name; }
+				if (dev == null) { return Txt.F("J2534 device not found in the registry: {0}", name); }
 				this.L("J2534: " + dev.Name + (dev.Vendor.Length > 0 ? " (" + dev.Vendor + ")" : "") + "  DLL " + dev.Library);
-				if (!dev.Iso15765) { this.L("J2534 WARN: the driver does not list ISO15765 support in the registry; trying anyway."); }
+				if (!dev.Iso15765) { this.L(Txt.T("J2534 WARN: the driver does not list ISO15765 support in the registry; trying anyway.")); }
 
 				this.hLib = LoadLibrary(dev.Library);
 				if (this.hLib == IntPtr.Zero)
 				{
 					int e = Marshal.GetLastWin32Error();
-					return "Could not load " + dev.Library + " (Windows error " + e + (e == 193 ? ": DLL is not 32-bit" : "") + ").";
+					return Txt.F("Could not load {0} (Windows error {1}{2}).", dev.Library, e, e == 193 ? Txt.T(": DLL is not 32-bit") : "");
 				}
 				string missing = this.Bind();
-				if (missing != null) { this.Cleanup(); return "J2534 DLL is missing " + missing + "."; }
+				if (missing != null) { this.Cleanup(); return Txt.F("J2534 DLL is missing {0}.", missing); }
 
 				this.msgBuf = Marshal.AllocHGlobal(MSG_SIZE);
 				int rc = this.pOpen(IntPtr.Zero, out this.devId);
@@ -181,11 +181,11 @@ namespace ZoneTool
 				{
 					// If the last program was killed in mid-command, its leftover answer can spoil the
 					// first open ("Invalid TAG in device answer"). That open also clears it: try once more.
-					this.L(this.Err("PassThruOpen", rc) + " Trying once more.");
+					this.L(Txt.F("{0} Trying once more.", this.Err("PassThruOpen", rc)));
 					Thread.Sleep(300);
 					rc = this.pOpen(IntPtr.Zero, out this.devId);
 				}
-				if (rc != 0) { string m = this.Err("PassThruOpen", rc); this.Cleanup(); return m + " Is the adapter plugged in and not used by another program?"; }
+				if (rc != 0) { string m = this.Err("PassThruOpen", rc); this.Cleanup(); return Txt.F("{0} Is the adapter plugged in and not used by another program?", m); }
 				this.devOpen = true;
 				this.LogVersion();
 
@@ -196,26 +196,26 @@ namespace ZoneTool
 					if (rc == 0)
 					{
 						int pr = this.SetConfig(CFG_J1962_PINS, 0x0308);
-						if (pr == 0) { this.chanOpen = true; this.protocol = ISO15765_PS; how = "pins 3/8 (J2534-2 pin switching)"; }
+						if (pr == 0) { this.chanOpen = true; this.protocol = ISO15765_PS; how = Txt.T("pins 3/8 (J2534-2 pin switching)"); }
 						else { this.L(this.Err("SET_CONFIG J1962_PINS 3/8", pr)); this.pDisconnect(this.chanId); }
 					}
 					else
 					{
 						this.L(this.Err("PassThruConnect ISO15765_PS", rc));
 					}
-					if (how == null) { this.L("J2534: this adapter can't switch CAN to pins 3/8. Falling back to pins 6/14. If the BSI doesn't answer, use a PSA 3/8 -> 6/14 adapter lead."); }
+					if (how == null) { this.L(Txt.T("J2534: this adapter can't switch CAN to pins 3/8. Falling back to pins 6/14. If the BSI doesn't answer, use a PSA 3/8 -> 6/14 adapter lead.")); }
 				}
 				if (how == null)
 				{
 					rc = this.pConnect(this.devId, ISO15765, 0, 500000, out this.chanId);
 					if (rc != 0) { string m = this.Err("PassThruConnect ISO15765 500k", rc); this.Cleanup(); return m; }
-					this.chanOpen = true; this.protocol = ISO15765; how = "pins 6/14 (standard)";
+					this.chanOpen = true; this.protocol = ISO15765; how = Txt.T("pins 6/14 (standard)");
 				}
 				this.PinsInUse = how;
 				this.SetConfig(CFG_LOOPBACK, 0);
 				this.SetConfig(CFG_ISO15765_BS, 0);
 				this.SetConfig(CFG_ISO15765_STMIN, 0);
-				this.L("J2534: ISO 15765, 500 kbit/s, " + how + ". READ-ONLY: writes, unlocks, routines and fault clearing are blocked.");
+				this.L(Txt.F("J2534: ISO 15765, 500 kbit/s, {0}. READ-ONLY: writes, unlocks, routines and fault clearing are blocked.", how));
 
 				this.opened = true;
 				this.kaRun = true;
@@ -377,16 +377,16 @@ namespace ZoneTool
 				case 0x82: return null;                    // KWP stop communication
 				case 0x10:
 					if (r.Length >= 2 && (r[1] == 0x01 || r[1] == 0x03 || r[1] == 0x81 || r[1] == 0xC0)) { return null; }
-					return "session " + (r.Length >= 2 ? r[1].ToString("X2") : "??") + " (programming/other) not allowed";
-				case 0x2E: case 0x3B: return "write";
-				case 0x27: return "security unlock";
-				case 0x14: return "clear fault codes";
-				case 0x31: return "routine";
-				case 0x2F: case 0x30: return "output control";
-				case 0x11: return "ECU reset";
-				case 0x34: case 0x36: case 0x37: case 0x3D: return "download / memory write";
-				case 0x28: case 0x85: return "communication / DTC-setting control";
-				default: return "service " + sid.ToString("X2") + " is not on the read-only list";
+					return Txt.F("session {0} (programming/other) not allowed", r.Length >= 2 ? r[1].ToString("X2") : "??");
+				case 0x2E: case 0x3B: return Txt.T("write");
+				case 0x27: return Txt.T("security unlock");
+				case 0x14: return Txt.T("clear fault codes");
+				case 0x31: return Txt.T("routine");
+				case 0x2F: case 0x30: return Txt.T("output control");
+				case 0x11: return Txt.T("ECU reset");
+				case 0x34: case 0x36: case 0x37: case 0x3D: return Txt.T("download / memory write");
+				case 0x28: case 0x85: return Txt.T("communication / DTC-setting control");
+				default: return Txt.F("service {0} is not on the read-only list", sid.ToString("X2"));
 			}
 		}
 
@@ -482,13 +482,13 @@ namespace ZoneTool
 				if (this.pLastErr != null) { StringBuilder sb = new StringBuilder(256); if (this.pLastErr(sb) == 0) { txt = sb.ToString().Trim(); } }
 			}
 			catch { }
-			return "J2534 " + what + " failed: " + ErrName(rc) + (txt.Length > 0 ? " - " + txt : "") + ".";
+			return Txt.F("J2534 {0} failed: {1}{2}.", what, ErrName(rc), txt.Length > 0 ? " - " + txt : "");
 		}
 
 		private static string ErrName(int rc)
 		{
 			string[] n = new string[] { "STATUS_NOERROR", "ERR_NOT_SUPPORTED", "ERR_INVALID_CHANNEL_ID", "ERR_INVALID_PROTOCOL_ID", "ERR_NULL_PARAMETER", "ERR_INVALID_IOCTL_VALUE", "ERR_INVALID_FLAGS", "ERR_FAILED", "ERR_DEVICE_NOT_CONNECTED", "ERR_TIMEOUT", "ERR_INVALID_MSG", "ERR_INVALID_TIME_INTERVAL", "ERR_EXCEEDED_LIMIT", "ERR_INVALID_MSG_ID", "ERR_DEVICE_IN_USE", "ERR_INVALID_IOCTL_ID", "ERR_BUFFER_EMPTY", "ERR_BUFFER_FULL", "ERR_BUFFER_OVERFLOW", "ERR_PIN_INVALID", "ERR_CHANNEL_IN_USE", "ERR_MSG_PROTOCOL_ID", "ERR_INVALID_FILTER_ID", "ERR_NO_FLOW_CONTROL", "ERR_NOT_UNIQUE", "ERR_INVALID_BAUDRATE", "ERR_INVALID_DEVICE_ID" };
-			return (rc >= 0 && rc < n.Length) ? n[rc] : ("error 0x" + rc.ToString("X2"));
+			return (rc >= 0 && rc < n.Length) ? n[rc] : (Txt.F("error 0x{0}", rc.ToString("X2")));
 		}
 
 		private int SetConfig(uint param, uint value)

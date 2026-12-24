@@ -22,7 +22,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates git wget file mono-devel libgdiplus \
+            ca-certificates git wget file python3 mono-devel libgdiplus \
             libmono-system-windows-forms4.0-cil libmono-system-web-extensions4.0-cil \
             libmono-system-management4.0-cil xvfb xauth fonts-dejavu-core
           mono --version | head -1

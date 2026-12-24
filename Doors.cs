@@ -10,14 +10,15 @@ namespace ZoneTool
 	// One value the module reports for both doors, and where its bit sits.
 	internal class DoorSignal
 	{
-		public string Name;
+		private string name, off, on, hint;
+		public string Name { get { return Txt.T(this.name); } }
 		public string Record;   // "C0" or "C2"
 		public int LeftByte;
 		public int RightByte;
 		public int Mask;
-		public string Off;
-		public string On;
-		public string Hint;
+		public string Off { get { return Txt.T(this.off); } }
+		public string On { get { return Txt.T(this.on); } }
+		public string Hint { get { return Txt.T(this.hint); } }
 
 		public const int Contact = 2, Motor = 4, SensorPower = 6;
 
@@ -36,7 +37,7 @@ namespace ZoneTool
 
 		private static DoorSignal S(string name, string rec, int leftByte, int mask, string off, string on, string hint)
 		{
-			return new DoorSignal { Name = name, Record = rec, LeftByte = leftByte, RightByte = leftByte + 1, Mask = mask, Off = off, On = on, Hint = hint };
+			return new DoorSignal { name = name, Record = rec, LeftByte = leftByte, RightByte = leftByte + 1, Mask = mask, off = off, on = on, hint = hint };
 		}
 	}
 
@@ -79,7 +80,7 @@ namespace ZoneTool
 
 		public static string Word(int signal, bool? v)
 		{
-			return !v.HasValue ? "not sent" : (v.Value ? DoorSignal.All[signal].On : DoorSignal.All[signal].Off);
+			return !v.HasValue ? Txt.T("not sent") : (v.Value ? DoorSignal.All[signal].On : DoorSignal.All[signal].Off);
 		}
 	}
 
@@ -143,24 +144,23 @@ namespace ZoneTool
 		public string Trust()
 		{
 			string k = this.KnownAs();
-			if (k != null) { return "This is a module of the 807/C8 (" + k + "). The names in this window are for the 1007's module and don't all fit it."; }
-			if (this.Ref == null) { return "The part number could not be read, so the names in this window are unconfirmed for this module."; }
+			if (k != null) { return Txt.F("This is a module of the 807/C8 ({0}). The names in this window are for the 1007's module and don't all fit it.", k); }
+			if (this.Ref == null) { return Txt.T("The part number could not be read, so the names in this window are unconfirmed for this module."); }
 			CarPack p1007 = Cars.Find("A0");
 			CarModule m = (p1007 != null && p1007.Private) ? p1007.Find("MDPLC") : null;
 			foreach (string p in new string[] { this.Hardware, this.Product })
 			{
-				if (m != null && p != null && m.Layouts.Exists(delegate(CarLayout l) { return l.Parts.Contains(p); })) { return "This part number belongs to the 1007, so the names in this window were made for it."; }
+				if (m != null && p != null && m.Layouts.Exists(delegate(CarLayout l) { return l.Parts.Contains(p); })) { return Txt.T("This part number belongs to the 1007, so the names in this window were made for it."); }
 			}
-			return ((m != null) ? "This part number isn't in the 1007's pack." : "This part number is not one that was checked.") + " The names in this window most likely fit, but run the door test to check.";
+			return Txt.F("{0} The names in this window most likely fit, but run the door test to check.", (m != null) ? Txt.T("This part number isn't in the 1007's pack.") : Txt.T("This part number is not one that was checked."));
 		}
 
 		public string Short()
 		{
-			return "part " + Fmt(this.Product) + ", hardware " + Fmt(this.Hardware) + ", supplier " + this.Supplier
-				+ ", software " + (this.Software ?? "?") + ", calibration " + (this.Calibration ?? "?");
+			return Txt.F("part {0}, hardware {1}, supplier {2}, software {3}, calibration {4}", Fmt(this.Product), Fmt(this.Hardware), this.Supplier, this.Software ?? "?", this.Calibration ?? "?");
 		}
 
-		public static string Fmt(string part) { return (part == null) ? "(not given)" : Bsi2004Variants.FormatPart(part); }
+		public static string Fmt(string part) { return (part == null) ? Txt.T("(not given)") : Bsi2004Variants.FormatPart(part); }
 	}
 
 	// Reads the door module until stopped.
@@ -181,8 +181,8 @@ namespace ZoneTool
 			if (!this.Open(out a))
 			{
 				return (a.Length == 0)
-					? "The door module doesn't answer. Is the ignition on?"
-					: "The door module refused to start a session (" + a + ").";
+					? Txt.T("The door module doesn't answer. Is the ignition on?")
+					: Txt.F("The door module refused to start a session ({0}).", a);
 			}
 			string id = ProtocolCore.ReadZone(this.Tr, "80", 1500);
 			DoorIdent di = (id == null) ? null : DoorIdent.Parse(id);
@@ -205,7 +205,7 @@ namespace ZoneTool
 				}
 				else if (++misses >= 5)
 				{
-					if (reopened || !this.Open(out a)) { return "The door module stopped answering."; }
+					if (reopened || !this.Open(out a)) { return Txt.T("The door module stopped answering."); }
 					reopened = true;
 					misses = 0;
 				}
@@ -237,7 +237,7 @@ namespace ZoneTool
 						this.Count[i, side]++;
 						if (DoorSignal.All[i].Record == "C0")
 						{
-							r.Add(((side == 1) ? "Right " : "Left ") + DoorSignal.All[i].Name.ToLowerInvariant() + ": " + DoorSample.Word(i, b));
+							r.Add(((side == 1) ? Txt.T("Right ") : Txt.T("Left ")) + DoorSignal.All[i].Name.ToLowerInvariant() + ": " + DoorSample.Word(i, b));
 						}
 					}
 				}
@@ -272,17 +272,17 @@ namespace ZoneTool
 		// Empty when the step was accepted, otherwise what to do.
 		public string Record(int step, List<DoorSample> s)
 		{
-			if (s.Count < PerStep) { return "Not enough answers from the module. Try this step again."; }
+			if (s.Count < PerStep) { return Txt.T("Not enough answers from the module. Try this step again."); }
 			for (int side = 0; side < 2; side++)
 			{
 				bool r = side == 1;
-				string door = r ? "right" : "left";
+				string door = r ? Txt.T("right") : Txt.T("left");
 				foreach (DoorSample x in s)
 				{
-					if (x.Get(DoorSignal.Motor, r) == true) { return "The " + door + " door is still moving. Wait until it stands still, then record again."; }
+					if (x.Get(DoorSignal.Motor, r) == true) { return Txt.F("The {0} door is still moving. Wait until it stands still, then record again.", door); }
 					if (x.Get(DoorSignal.Contact, r) != s[0].Get(DoorSignal.Contact, r))
 					{
-						return "The " + door + " door contact changed while recording. Let the door stand still and record again. If it keeps doing this, the contact itself may be bad.";
+						return Txt.F("The {0} door contact changed while recording. Let the door stand still and record again. If it keeps doing this, the contact itself may be bad.", door);
 					}
 				}
 			}
@@ -304,55 +304,54 @@ namespace ZoneTool
 			if (leftOk && rightOk && l0 == r0)
 			{
 				this.ShutIsActive = l0;
-				this.Verdict = "Both door contacts follow their door. " + (l0 ? "On this module they work the other way round than expected: ON means shut. The app now shows them the right way." : "On means open, as expected.");
+				this.Verdict = Txt.F("Both door contacts follow their door. {0}", l0 ? Txt.T("On this module they work the other way round than expected: ON means shut. The app now shows them the right way.") : Txt.T("On means open, as expected."));
 			}
 			else if (leftOk && rightOk)
 			{
-				this.Verdict = "Both contacts change, but in opposite ways: shut is " + Word(l0) + " on the left and " + Word(r0) + " on the right. That is unexpected, so nothing was learned.";
+				this.Verdict = Txt.F("Both contacts change, but in opposite ways: shut is {0} on the left and {1} on the right. That is unexpected, so nothing was learned.", Word(l0), Word(r0));
 			}
 			else if (l0 == l1 && l2 != l0 && r0 == r2 && r1 != r0)
 			{
-				this.Verdict = "The LEFT contact changed when the right door was opened, and the other way round. Either the steps were mixed up, or left and right are swapped on this car. Repeat the test to find out.";
+				this.Verdict = Txt.T("The LEFT contact changed when the right door was opened, and the other way round. Either the steps were mixed up, or left and right are swapped on this car. Repeat the test to find out.");
 			}
 			else if (leftOk || rightOk)
 			{
-				this.Verdict = "Only the " + (leftOk ? "left" : "right") + " contact followed its door (shut = " + Word(leftOk ? l0 : r0) + "). The " + (leftOk ? "right" : "left")
-					+ " one did not: that door may not have been fully shut or open, or its door contact, the contacts in the door opening or the wiring may be at fault. Repeat the test before replacing anything.";
+				this.Verdict = Txt.F("Only the {0} contact followed its door (shut = {1}). The {2} one did not: that door may not have been fully shut or open, or its door contact, the contacts in the door opening or the wiring may be at fault. Repeat the test before replacing anything.", leftOk ? Txt.T("left") : Txt.T("right"), Word(leftOk ? l0 : r0), leftOk ? Txt.T("right") : Txt.T("left"));
 			}
 			else if (l0 == l1 && l1 == l2 && r0 == r1 && r1 == r2)
 			{
-				this.Verdict = "Neither door contact changed.";
+				this.Verdict = Txt.T("Neither door contact changed.");
 			}
 			else
 			{
-				this.Verdict = "The door contacts changed, but not in step with the doors. Repeat the test.";
+				this.Verdict = Txt.T("The door contacts changed, but not in step with the doors. Repeat the test.");
 			}
 		}
 
-		private static string Word(bool v) { return v ? "on" : "off"; }
+		private static string Word(bool v) { return v ? Txt.T("on") : Txt.T("off"); }
 
 		private string Say(int k, bool? v) { return (k == DoorSignal.Contact && v.HasValue) ? DoorMemory.DoorWord(v.Value, this.ShutIsActive) : DoorSample.Word(k, v); }
 
 		public string Report(DoorIdent id, string source)
 		{
 			StringBuilder sb = new StringBuilder();
-			sb.AppendLine("Sliding door test, " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + ", " + source);
-			sb.AppendLine("Module: " + ((id == null) ? "not identified" : id.Short()));
-			if (id != null) { sb.AppendLine("Record 80: " + id.Raw); }
+			sb.AppendLine(Txt.F("Sliding door test, {0}, {1}", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), source));
+			sb.AppendLine(Txt.F("Module: {0}", (id == null) ? Txt.T("not identified") : id.Short()));
+			if (id != null) { sb.AppendLine(Txt.F("Record 80: {0}", id.Raw)); }
 			for (int i = 0; i < 3; i++)
 			{
 				sb.AppendLine();
-				sb.AppendLine("Step " + (i + 1) + ": " + Steps[i]);
-				if (this.rec[i] == null) { sb.AppendLine("  not recorded"); continue; }
+				sb.AppendLine(Txt.F("Step {0}: {1}", i + 1, Txt.T(Steps[i])));
+				if (this.rec[i] == null) { sb.AppendLine(Txt.T("  not recorded")); continue; }
 				DoorSample s = this.rec[i][this.rec[i].Count - 1];
 				sb.AppendLine("  " + s.Raw());
 				for (int k = 0; k < DoorSignal.All.Length; k++)
 				{
-					sb.AppendLine("  " + DoorSignal.All[k].Name.PadRight(24) + "left " + this.Say(k, s.Get(k, false)).PadRight(10) + "right " + this.Say(k, s.Get(k, true)));
+					sb.AppendLine(Txt.F("  {0}left {1}right {2}", DoorSignal.All[k].Name.PadRight(24), this.Say(k, s.Get(k, false)).PadRight(10), this.Say(k, s.Get(k, true))));
 				}
 			}
 			sb.AppendLine();
-			sb.AppendLine("Result: " + (this.Done ? this.Verdict : "test not finished"));
+			sb.AppendLine(Txt.F("Result: {0}", this.Done ? this.Verdict : Txt.T("test not finished")));
 			return sb.ToString();
 		}
 	}
@@ -374,8 +373,12 @@ namespace ZoneTool
 		// Normally on = open. A door test that found the opposite wins.
 		public static string DoorWord(bool on, bool? shutIsActive)
 		{
-			return (on == (shutIsActive ?? false)) ? "Shut" : "Open";
+			return Txt.T(Contact(on, shutIsActive));
 		}
+
+		private static string Contact(bool on, bool? shutIsActive) { return (on == (shutIsActive ?? false)) ? Shut : Open; }
+
+		private const string Shut = "Shut", Open = "Open";
 
 		// Puts the learned meaning on the two door contact rows of the ECU list, or takes it off again.
 		public static void Label(Module mod, bool? shutIsActive)
@@ -386,8 +389,8 @@ namespace ZoneTool
 				foreach (Field f in z.Fields)
 				{
 					if (f.Mask != "20" || f.ByteStart > 1 || f.Options.Count != 2) { continue; }
-					f.Options[0].En = f.Options[0].Fi = DoorWord(false, shutIsActive);
-					f.Options[1].En = f.Options[1].Fi = DoorWord(true, shutIsActive);
+					f.Options[0].En = f.Options[0].Fi = Contact(false, shutIsActive);
+					f.Options[1].En = f.Options[1].Fi = Contact(true, shutIsActive);
 				}
 			}
 		}

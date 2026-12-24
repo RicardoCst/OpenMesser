@@ -22,6 +22,8 @@ values and settings, with names instead of raw hex. With an Arduino cable it can
   changed after a repair, or make a copy without the VIN to share.
 - **Car packs.** What the program knows about a car is in data files. You can add a car without changing the program:
   see [PACKS.md](PACKS.md).
+- **Languages.** English, Dutch and partly Finnish. A new language is one file, without programming: see
+  [LANGUAGES.md](LANGUAGES.md). Fault-code texts and most names of values and settings are English.
 - **Special windows** for the 2004 body computer's central locking (for a car that locks itself again) and the
   Peugeot 1007's sliding doors.
 - **Settings.** Read all settings of a unit, search them, back them up and compare backups. With an Arduino cable:
@@ -32,7 +34,8 @@ values and settings, with names instead of raw hex. With an Arduino cable it can
 ## How far to trust it
 
 **Only one car was used for testing: a 2009 Peugeot 1007.** Version 14 read it on Windows with a CHIPSOFT J2534 Pro.
-Version 14.1 fixes what went wrong there. Its fixes were tested with invented cars of all 84 models, not yet on a car.
+Version 14.1 fixes what went wrong there and 14.2 adds languages. Both were tested with invented cars, not yet on a
+car.
 
 - The names and scales come from [PSA-RE](https://github.com/prototux/PSA-RE) and
   [PyPSADiag](https://github.com/Barracuda09/PyPSADiag). They are made by volunteers and can be wrong for your car.
@@ -68,7 +71,7 @@ Windows version, built on Linux. The reference assemblies are in the NuGet packa
 ./build-windows.sh <package>/build/.NETFramework/v4.0 OpenMesser.exe
 ```
 
-Put the `.json` files and the `packs` folder next to the exe. It needs .NET Framework 4, which Windows 10 and 11 have.
+Put the `.json` files and the folders `packs` and `lang` next to the exe. It needs .NET Framework 4, which Windows 10 and 11 have.
 
 Checks that need no car: `xvfb-run ./run-tests.sh`
 
@@ -82,7 +85,7 @@ Checks that need no car: `xvfb-run ./run-tests.sh`
 
 | | Windows | Linux |
 |---|---|---|
-| Backups, sessions, reports, graphs | `Documents\OpenMesser` | `~/.local/share/openmesser` |
+| Backups, sessions, reports, graphs, own languages | `Documents\OpenMesser` | `~/.local/share/openmesser` |
 
 Backups made with Stellantis Config Messer are copied over at the first start; the originals stay.
 
@@ -92,7 +95,7 @@ VIN*, and look through the copy: it still shows the model, part numbers, fault c
 ## For developers
 
 The reading, recognising, comparing and drawing is in classes without windows (`CarPack.cs`, `Cars.cs`,
-`CarReader.cs`, `CarReport.cs`, `Sessions.cs`, `Graphs.cs`), the windows are in `UI/`, the cables in `Transports/`.
+`CarReader.cs`, `CarReport.cs`, `Sessions.cs`, `Graphs.cs`, `Texts.cs`), the windows are in `UI/`, the cables in `Transports/`.
 Two maps of settings, `zones.json` and `dtc.json`, can be made again with `build-zones.ps1` (PowerShell 7). That
 replaces the included ones, so keep a copy.
 

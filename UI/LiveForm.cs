@@ -27,13 +27,14 @@ namespace ZoneTool
 		private DateTime rateFrom;
 		private int rateCount;
 		private string rate = "";
+		private bool slow;
 		private bool answered;
 
 		protected LiveForm(string title, string[] pageNames, bool isDemo, Action<string> log)
 		{
 			this.IsDemo = isDemo;
 			this.Log = log;
-			this.Text = title + (isDemo ? "  \u2014  DEMO, invented values" : "");
+			this.Text = title + (isDemo ? Txt.T("  \u2014  DEMO, invented values") : "");
 			base.ClientSize = new Size(1000, 660);
 			base.FormBorderStyle = FormBorderStyle.FixedDialog;
 			base.MaximizeBox = false;
@@ -44,7 +45,7 @@ namespace ZoneTool
 			this.BackColor = Theme.Bg;
 			this.ForeColor = Theme.Text;
 
-			this.run = this.Btn("Stop", 12, 10, 90, Theme.Blue, Color.White);
+			this.run = this.Btn(Txt.T("Stop"), 12, 10, 90, Theme.Blue, Color.White);
 			this.run.Click += delegate(object s, EventArgs e) { if (this.reader == null) { this.StartReading(); } else { this.reader.Stop(); } };
 			this.status = this.Lbl("", 114, 16, isDemo ? 330 : 870, Theme.Cyan);
 			base.Controls.Add(this.run);
@@ -64,7 +65,7 @@ namespace ZoneTool
 			this.ShowPage(0);
 
 			this.tick.Tick += delegate(object s, EventArgs e) { this.OnTick(); };
-			base.Shown += delegate(object s, EventArgs e) { this.StartReading(); this.tick.Start(); };
+			base.Shown += delegate(object s, EventArgs e) { Theme.Fit(this); this.StartReading(); this.tick.Start(); };
 			base.FormClosing += delegate(object s, FormClosingEventArgs e)
 			{
 				// Let the reader close its session before the cable is given back.
@@ -199,12 +200,12 @@ namespace ZoneTool
 				Directory.CreateDirectory(dir);
 				string file = Path.Combine(dir, name + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + (this.IsDemo ? "-demo" : "") + ext);
 				File.WriteAllText(file, text, new UTF8Encoding(true));
-				this.Log("Saved " + file);
-				MessageBox.Show(this, "Saved:\n" + file, this.Text);
+				this.Log(Txt.F("Saved {0}", file));
+				MessageBox.Show(this, Txt.F("Saved:\n{0}", file), this.Text);
 			}
 			catch (Exception ex)
 			{
-				MessageBox.Show(this, "Could not save: " + ex.Message, this.Text);
+				MessageBox.Show(this, Txt.F("Could not save: {0}", ex.Message), this.Text);
 			}
 		}
 
@@ -216,10 +217,11 @@ namespace ZoneTool
 			this.rateFrom = DateTime.Now;
 			this.rateCount = 0;
 			this.rate = "";
+			this.slow = false;
 			this.answered = false;
 			this.reader = this.NewReader();
-			this.run.Text = "Stop";
-			this.SetStatus("Connecting\u2026", Theme.Cyan);
+			this.run.Text = Txt.T("Stop");
+			this.SetStatus(Txt.T("Connecting\u2026"), Theme.Cyan);
 			new Thread(this.reader.Run) { IsBackground = true, Name = "live" }.Start();
 		}
 
@@ -233,17 +235,18 @@ namespace ZoneTool
 			double sec = (DateTime.Now - this.rateFrom).TotalSeconds;
 			if (sec >= 2)
 			{
-				this.rate = (this.rateCount == 0) ? "no answers right now" : ((this.rateCount / sec).ToString("0") + " readings a second");
+				this.rate = (this.rateCount == 0) ? Txt.T("no answers right now") : (Txt.F("{0} readings a second", (this.rateCount / sec).ToString("0")));
+				this.slow = this.rateCount == 0;
 				this.rateFrom = DateTime.Now;
 				this.rateCount = 0;
 			}
 			if (!ended && this.Idle.Length > 0) { this.SetStatus(this.Idle, Theme.Cyan); }
-			else if (!ended && this.answered) { this.SetStatus("Reading. " + this.rate, this.rate.StartsWith("no") ? Theme.Amber : Theme.Green); }
+			else if (!ended && this.answered) { this.SetStatus(Txt.F("Reading. {0}", this.rate), this.slow ? Theme.Amber : Theme.Green); }
 			if (!ended) { return; }
 			string why = this.reader.Reason;
 			this.reader = null;
-			this.run.Text = "Start";
-			this.SetStatus((why.Length > 0) ? why : "Stopped.", (why.Length > 0) ? Theme.Amber : Theme.Sub);
+			this.run.Text = Txt.T("Start");
+			this.SetStatus((why.Length > 0) ? why : Txt.T("Stopped."), (why.Length > 0) ? Theme.Amber : Theme.Sub);
 			if (why.Length > 0) { this.Log(why); }
 			this.OnEnded();
 			if (this.closeWhenEnded) { base.Close(); }

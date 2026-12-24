@@ -32,12 +32,12 @@ namespace ZoneTool
 			}
 			else if (this.trans == null || !this.trans.IsOpen)
 			{
-				MessageBox.Show((this.lang == "fi") ? "Ei yhteytt\u00e4." : "Not connected.");
+				MessageBox.Show(Txt.T("Not connected."));
 				result = false;
 			}
 			else if (this.curMod == null)
 			{
-				MessageBox.Show((this.lang == "fi") ? "Valitse moduuli." : "Select module.");
+				MessageBox.Show(Txt.T("Select module."));
 				result = false;
 			}
 			else
@@ -94,7 +94,7 @@ namespace ZoneTool
 						string close = EcuSession.Open(this.trans, mod, 1200, out answer);
 						if (close == null)
 						{
-							this.L(this.Er + " " + mod.Id + ": " + ((answer.Length > 0) ? answer : ((this.lang == "fi") ? "ei vastaa" : "no answer")) + ".");
+							this.L(this.Er + " " + mod.Id + ": " + ((answer.Length > 0) ? answer : (Txt.T("no answer"))) + ".");
 						}
 						else if (!EcuSession.Fit(this.trans, mod, out note))
 						{
@@ -107,15 +107,7 @@ namespace ZoneTool
 							foreach (Zone zone in mod.Zones)
 							{
 								num++;
-								this.Status(string.Concat(new object[]
-								{
-									(this.lang == "fi") ? "Luetaan " : "Reading ",
-									num,
-									"/",
-									mod.Zones.Count,
-									"  ",
-									zone.Id
-								}));
+								this.Status(Txt.F("Reading {0}/{1}  {2}", num, mod.Zones.Count, zone.Id));
 								ZoneView zoneView = this.ReadInto(zone, 700);
 								// Opened with 81: measurements may need a diagnostic session on top. Tried once.
 								if (zoneView == null && close == "82" && !deeper && mod.Asked != null && mod.Asked.Moves(zone.Id))
@@ -134,7 +126,7 @@ namespace ZoneTool
 								if (!Module.IsKwp2004(mod.Id))
 								{
 									string sec = this.ReadZone("2104", 1500);
-									if (sec != null) { this.securedIds = this.SecuredIdsFromHex(sec); this.securedMod = mod; this.L((this.lang == "fi") ? ("Suojattuja zoneja (2104): " + this.securedIds.Count) : ("Secured zones (2104): " + this.securedIds.Count)); }
+									if (sec != null) { this.securedIds = this.SecuredIdsFromHex(sec); this.securedMod = mod; this.L(Txt.F("Secured zones (2104): {0}", this.securedIds.Count)); }
 								}
 							}
 							catch { }
@@ -154,16 +146,9 @@ namespace ZoneTool
 						if (note.Length > 0) { this.L(note); }
 						this.busy = false;
 						this.SetButtons(true);
-						this.lblStatus.Text = ((this.trans != null && this.trans.IsOpen) ? (this.T("connto") + this.ConnTarget()) : this.T("noconn"));
+						this.lblStatus.Text = ((this.trans != null && this.trans.IsOpen) ? (Txt.F("Connected {0}", this.ConnTarget())) : (Txt.T("Not connected")));
 						this.lblStatus.ForeColor = ((this.trans != null && this.trans.IsOpen) ? Theme.Green : Theme.Red);
-						this.L(string.Concat(new object[]
-						{
-							(this.lang == "fi") ? "Luettu kaikki: " : "Read all: ",
-							list.Count,
-							"/",
-							mod.Zones.Count,
-							(this.lang == "fi") ? " zonea." : " zones."
-						}));
+						this.L(Txt.F("Read all: {0}/{1} zones.", list.Count, mod.Zones.Count));
 					}));
 				})
 				{
@@ -190,7 +175,7 @@ namespace ZoneTool
 						string close = EcuSession.Open(this.trans, mod, 1200, out answer);
 						if (close == null)
 						{
-							this.L(this.Er + " " + mod.Id + ": " + ((answer.Length > 0) ? answer : ((this.lang == "fi") ? "ei vastaa" : "no answer")) + ".");
+							this.L(this.Er + " " + mod.Id + ": " + ((answer.Length > 0) ? answer : (Txt.T("no answer"))) + ".");
 						}
 						else if (!EcuSession.Fit(this.trans, mod, out note))
 						{
@@ -209,15 +194,7 @@ namespace ZoneTool
 									string zid = isKwpScan ? (num3 + j).ToString("X2") : (num3 + j).ToString("X4");
 									if (num2 % 16 == 0)
 									{
-										this.Status(string.Concat(new object[]
-										{
-											(this.lang == "fi") ? "Skannataan " : "Scanning ",
-											num2,
-											"/",
-											num,
-											"  ",
-											zid
-										}));
+										this.Status(Txt.F("Scanning {0}/{1}  {2}", num2, num, zid));
 									}
 									string text = this.ReadZone(zid, 500);
 									if (text != null)
@@ -228,7 +205,7 @@ namespace ZoneTool
 											zone = new Zone
 											{
 												Id = zid,
-												Name = "(discovered)"
+												Name = Txt.T("(discovered)")
 											};
 										}
 										list.Add(new ZoneView
@@ -255,9 +232,9 @@ namespace ZoneTool
 						if (note.Length > 0) { this.L(note); }
 						this.busy = false;
 						this.SetButtons(true);
-						this.lblStatus.Text = ((this.trans != null && this.trans.IsOpen) ? (this.T("connto") + this.ConnTarget()) : this.T("noconn"));
+						this.lblStatus.Text = ((this.trans != null && this.trans.IsOpen) ? (Txt.F("Connected {0}", this.ConnTarget())) : (Txt.T("Not connected")));
 						this.lblStatus.ForeColor = ((this.trans != null && this.trans.IsOpen) ? Theme.Green : Theme.Red);
-						this.L(((this.lang == "fi") ? "Skannaus valmis: " : "Scan done: ") + list.Count + ((this.lang == "fi") ? " zonea l\u00f6ytyi." : " zones found."));
+						this.L(Txt.F("Scan done: {0} zones found.", list.Count));
 					}));
 				})
 				{

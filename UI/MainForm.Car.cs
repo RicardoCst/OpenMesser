@@ -14,17 +14,18 @@ namespace ZoneTool
 
 		private LinkLabel lblCar;
 
-		private ToolStripMenuItem menuFull, menuGraphs, menuCodes, menuSessions, menuCar, menuAbout;
+		private ToolStripMenuItem menuFull, menuGraphs, menuCodes, menuSessions, menuCar, menuLang, menuAbout;
 
 		// What the car said about itself; null when nothing was asked yet.
 		private CarIdentity identity;
 
 		// How the car in the window was chosen. Stays after disconnecting.
-		private string carHow = "", carHowFi = "";
+		private string carHow = "", carHowSure = "";
 
-		private const string Picked = "picked by hand";
+		private const string Picked = "picked by hand", LastTime = "used last time", Recognised = "recognised: {0}", Recording = "from the recording";
 
-		private void How(string en, string fi) { this.carHow = en; this.carHowFi = fi; }
+		// how: English, translated when shown.
+		private void How(string how, string sure) { this.carHow = how; this.carHowSure = sure; }
 
 		private void AddCarMenu()
 		{
@@ -34,6 +35,8 @@ namespace ZoneTool
 			this.menuSessions = this.CarItem(this.ShowSessions);
 			this.menuCar = this.CarItem(this.PickCar);
 			this.menuTools.DropDownItems.Add(new ToolStripSeparator());
+			this.menuLang = new ToolStripMenuItem();
+			this.menuLang.Click += delegate(object s, EventArgs e) { this.AddLanguage(); };
 			this.menuAbout = new ToolStripMenuItem();
 			this.menuAbout.Click += delegate(object s, EventArgs e) { this.ShowAbout(); };
 		}
@@ -48,19 +51,19 @@ namespace ZoneTool
 
 		private void ShowCarTexts()
 		{
-			bool fi = this.lang == "fi";
-			this.btnFull.Text = fi ? "Koko auto" : "Full scan";
-			this.menuFull.Text = fi ? "Koko auton tarkistus\u2026" : "Full scan of the car\u2026";
-			this.menuGraphs.Text = fi ? "Mittausarvot ja k\u00e4yr\u00e4t\u2026" : "Live values and graphs\u2026";
-			this.menuCodes.Text = fi ? "Kaikki vikakoodit ja arvot\u2026" : "All fault codes and values\u2026";
-			this.menuSessions.Text = fi ? "Tallenteet: toista, vertaa, jaa\u2026" : "Sessions: replay, compare, share\u2026";
-			this.menuCar.Text = fi ? "Mik\u00e4 auto t\u00e4m\u00e4 on?\u2026" : "Which car is this?\u2026";
-			this.menuAbout.Text = (fi ? "Tietoja: " : "About ") + AppInfo.Name + "\u2026";
-			string sure = (this.carHow.Length == 0) ? "" : " [" + (fi ? this.carHowFi : this.carHow) + "]";
-			this.lblCar.Text = (fi ? "Auto: " : "Car: ") + Cars.Current.Title + (Cars.Current.Any ? "" : sure) + (fi ? "   Vaihda\u2026" : "   Change\u2026");
-			int at = this.lblCar.Text.Length - (fi ? 7 : 7);
-			this.lblCar.LinkArea = new LinkArea(at, 7);
-			this.Text = AppInfo.Name + ((this.trans is DemoTransport) ? "  \u2014  DEMO" : (this.trans is ReplayTransport) ? "  \u2014  REPLAY" : "") + ((this.vin.Length > 0) ? "  \u2014  VIN " + this.vin : "");
+			this.btnFull.Text = Txt.T("Full scan");
+			this.menuFull.Text = Txt.T("Full scan of the car\u2026");
+			this.menuGraphs.Text = Txt.T("Live values and graphs\u2026");
+			this.menuCodes.Text = Txt.T("All fault codes and values\u2026");
+			this.menuSessions.Text = Txt.T("Sessions: replay, compare, share\u2026");
+			this.menuCar.Text = Txt.T("Which car is this?\u2026");
+			this.menuLang.Text = Txt.T("Add a language\u2026");
+			this.menuAbout.Text = Txt.F("About {0}\u2026", AppInfo.Name);
+			string sure = (this.carHow.Length == 0) ? "" : " [" + Txt.F(this.carHow, Txt.T(this.carHowSure)) + "]";
+			string change = Txt.T("Change\u2026");
+			this.lblCar.Text = Txt.F("Car: {0}{1}   {2}", Cars.Current.Title, Cars.Current.Any ? "" : sure, change);
+			this.lblCar.LinkArea = new LinkArea(this.lblCar.Text.Length - change.Length, change.Length);
+			this.Text = AppInfo.Name + ((this.trans is DemoTransport) ? Txt.T("  \u2014  DEMO") : (this.trans is ReplayTransport) ? Txt.T("  \u2014  REPLAY") : "") + ((this.vin.Length > 0) ? Txt.F("  \u2014  VIN {0}", this.vin) : "");
 		}
 
 		// Runs on the worker thread, before the ECU list is probed.
@@ -69,14 +72,14 @@ namespace ZoneTool
 			this.identity = null;
 			CarIdentity id;
 			try { id = CarRecognizer.Read(tr); }
-			catch (Exception ex) { this.L("Which car: " + ex.Message); return; }
+			catch (Exception ex) { this.L(Txt.F("Which car: {0}", ex.Message)); return; }
 			this.identity = id;
 			this.vin = id.Vin;
 			this.kwpBsi = id.Uds == false;
 			if (id.Vin.Length > 0)
 			{
 				string maker = CarRecognizer.Maker(id.Vin);
-				this.L("VIN: " + id.Vin + ((maker.Length > 0) ? "  (" + maker + ")" : ""));
+				this.L("VIN: " + id.Vin + ((maker.Length > 0) ? "  (" + Txt.T(maker) + ")" : ""));
 				Recorder.Note("vin", id.Vin);
 			}
 			this.L(id.Text());
@@ -85,12 +88,12 @@ namespace ZoneTool
 			if (id.Tie) { best = null; }
 			if (best == null)
 			{
-				if (Cars.Current.Any) { this.L("Every unit can still be read. Pick your car in Tools > Which car is this? for a shorter list."); }
-				else { this.L("Using the car that was picked before: " + Cars.Current.Title + ". Not yours? Tools > Which car is this?"); }
+				if (Cars.Current.Any) { this.L(Txt.T("Every unit can still be read. Pick your car in Tools > Which car is this? for a shorter list.")); }
+				else { this.L(Txt.F("Using the car that was picked before: {0}. Not yours? Tools > Which car is this?", Cars.Current.Title)); }
 				best = Cars.Current;
-				if (this.carHow != Picked) { this.How("used last time", "viimeksi k\u00e4ytetty"); }
+				if (this.carHow != Picked) { this.How(LastTime, ""); }
 			}
-			else { this.How("recognised: " + id.Certainty, "tunnistettu"); }
+			else { this.How(Recognised, id.Certainty); }
 			this.UseCar(best, id.Uds);
 		}
 
@@ -101,7 +104,7 @@ namespace ZoneTool
 			Data.Modules = MainList.For(Data.Modules, p);
 			Cfg.Car = p.Code;
 			Recorder.Note("car", p.Code + "|" + p.Name);
-			this.L("Car pack: " + p.Title + ", " + p.Modules.Count + " kinds of control unit. Source: " + p.Source);
+			this.L(Txt.F("Car pack: {0}, {1} kinds of control unit. Source: {2}", p.Title, p.Modules.Count, p.Source));
 		}
 
 		// The invented car says who it is too, so recognising can be tried.
@@ -117,7 +120,7 @@ namespace ZoneTool
 			string path = Recorder.CurrentPath;
 			Recorder.Stop();
 			if (Recorder.Problem.Length > 0) { this.L(Recorder.Problem); }
-			else if (path.Length > 0) { this.L("Session saved: " + path + "  (Tools > Sessions)"); }
+			else if (path.Length > 0) { this.L(Txt.F("Session saved: {0}  (Tools > Sessions)", path)); }
 			this.vin = "";
 			this.identity = null;
 			this.ShowCarTexts();
@@ -129,7 +132,7 @@ namespace ZoneTool
 			using (CarForm f = new CarForm(this.identity))
 			{
 				if (f.ShowDialog(this) != DialogResult.OK || f.Picked == null) { return; }
-				this.How(Picked, "valittu");
+				this.How(Picked, "");
 				this.UseCar(f.Picked, (this.identity == null) ? null : this.identity.Uds);
 				Cfg.Save();
 				if (this.trans is DemoTransport)
@@ -139,7 +142,7 @@ namespace ZoneTool
 				}
 				this.PopulateModules(Data.Modules);
 				this.ShowCarTexts();
-				if (this.trans != null && this.trans.IsOpen && !(this.trans is DemoTransport)) { this.L("The ECU list now shows every unit this car can have, not only the ones that answered. Full scan asks them all."); }
+				if (this.trans != null && this.trans.IsOpen && !(this.trans is DemoTransport)) { this.L(Txt.T("The ECU list now shows every unit this car can have, not only the ones that answered. Full scan asks them all.")); }
 			}
 		}
 
@@ -187,23 +190,19 @@ namespace ZoneTool
 			r.Open(null);
 			this.trans = r;
 			CarPack p = Cars.Find(s.CarCode);
-			if (p != null) { this.How("from the recording", "tallenteesta"); this.UseCar(p, null); }
-			this.lblStatus.Text = this.T("connto") + this.ConnTarget();
+			if (p != null) { this.How(Recording, ""); this.UseCar(p, null); }
+			this.lblStatus.Text = Txt.F("Connected {0}", this.ConnTarget());
 			this.lblStatus.ForeColor = Theme.Amber;
-			this.btnConn.Text = this.T("disc");
-			this.L("Replaying " + s.Title + ", " + s.Items.Count + " questions and answers. Questions that weren't asked then stay unanswered.");
+			this.btnConn.Text = Txt.T("Disconnect");
+			this.L(Txt.F("Replaying {0}, {1} questions and answers. Questions that weren't asked then stay unanswered.", s.Title, s.Items.Count));
 			this.DetectEcus();
 		}
 
 		private void ShowAbout()
 		{
 			MessageBox.Show(this,
-				AppInfo.Name + " " + AppInfo.Version + "\n" + AppInfo.BasedOn + "\n" + AppInfo.Upstream + "\n\n"
-				+ "Free software under the GNU General Public License, version 3. No warranty.\n\n"
-				+ "Car data: PSA-RE by prototux and others, Apache License 2.0\nhttps://github.com/prototux/PSA-RE\n\n"
-				+ Cars.All.FindAll(delegate(CarPack p) { return !p.Any; }).Count + " cars, " + Ecus.All.Count + " kinds of control unit, " + Ecus.PartCount + " part numbers.\n\n"
-				+ "Not made or approved by Stellantis. Only the Peugeot 1007 was tried on a real car.",
-				"About " + AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+				Txt.F("{0} {1}\n{2}\n{3}\n\nFree software under the GNU General Public License, version 3. No warranty.\n\nCar data: PSA-RE by prototux and others, Apache License 2.0\nhttps://github.com/prototux/PSA-RE\n\n{4} cars, {5} kinds of control unit, {6} part numbers.\n\nNot made or approved by Stellantis. Only the Peugeot 1007 was tried on a real car.", AppInfo.Name, AppInfo.Version, AppInfo.BasedOn, AppInfo.Upstream, Cars.All.FindAll(delegate(CarPack p) { return !p.Any; }).Count, Ecus.All.Count, Ecus.PartCount),
+				Txt.F("About {0}", AppInfo.Name), MessageBoxButtons.OK, MessageBoxIcon.Information);
 		}
 	}
 }

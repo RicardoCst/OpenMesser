@@ -18,9 +18,18 @@ namespace ZoneTool
 	// One value inside a record.
 	internal class CarValue
 	{
-		public string Name = "";
+		private string name = "", group = "";
+
+		// Shown in the language of the program when it is one of the words in the language file.
+		public string Name { get { return Txt.T(this.name); } set { this.name = value; } }
+
+		// As the pack writes them.
+		public string PlainName { get { return this.name; } }
+
+		public string PlainGroup { get { return this.group; } }
+
 		public string PsaName = "";
-		public string Group = "";
+		public string Group { get { return Txt.T(this.group); } set { this.group = value; } }
 
 		// Place: Index/Bits in the BSI's own table, or (Index -1) byte, mask and length in the record.
 		public int Index = -1;
@@ -94,23 +103,23 @@ namespace ZoneTool
 
 		public string Text(byte[] cut)
 		{
-			if (cut == null) { return "not sent"; }
+			if (cut == null) { return Txt.T("not sent"); }
 			string hex = Hex.ToStr(cut, cut.Length);
 			if (this.Kind == 'a') { return Printable(cut); }
 			if (cut.Length > 7) { return hex; }
 			long v = Number(cut);
-			foreach (KeyValuePair<long, string> s in this.States) { if (s.Key == v) { return s.Value; } }
+			foreach (KeyValuePair<long, string> s in this.States) { if (s.Key == v) { return Txt.T(s.Value); } }
 			if (this.Kind == 'e')
 			{
 				string sum = this.Sum(v);
-				return (sum != null) ? sum : ("Value " + v + " (no text known)");
+				return (sum != null) ? sum : (Txt.F("Value {0} (no text known)", v));
 			}
 			if (this.Kind == 'b') { return hex; }
 			if (this.Kind == 'h') { return "0x" + hex; }
 			if (this.Kind == 's' && cut.Length > 0 && cut[0] >= 0x80) { v -= 1L << (8 * cut.Length); }
-			if (this.ScaleUnknown) { return v + " (raw; no scale known" + (this.Unit.Length > 0 ? " for " + this.Unit : "") + ")"; }
+			if (this.ScaleUnknown) { return Txt.F("{0} (raw; no scale known{1})", v, this.Unit.Length > 0 ? Txt.F(" for {0}", this.Unit) : ""); }
 			double x = v * this.Factor + this.Offset;
-			foreach (CarRange r in this.Ranges) { if (x >= r.From - 1e-4 && x <= r.To + 1e-4) { return r.Text; } }
+			foreach (CarRange r in this.Ranges) { if (x >= r.From - 1e-4 && x <= r.To + 1e-4) { return Txt.T(r.Text); } }
 			int d = this.Decimals;
 			if (d < 0) { d = (this.Factor == Math.Floor(this.Factor)) ? 0 : (this.Factor >= 0.1) ? 1 : (this.Factor >= 0.01) ? 2 : 3; }
 			// Packs round 0.1 V steps away here and there; never show less than the module sends.
@@ -128,7 +137,7 @@ namespace ZoneTool
 			{
 				if (s.Key == 0) { continue; }
 				if ((s.Key & (s.Key - 1)) != 0) { return null; }
-				if ((v & s.Key) != 0) { parts.Add(s.Value); left &= ~s.Key; }
+				if ((v & s.Key) != 0) { parts.Add(Txt.T(s.Value)); left &= ~s.Key; }
 			}
 			return (left == 0) ? string.Join(" + ", parts.ToArray()) : null;
 		}
@@ -144,7 +153,7 @@ namespace ZoneTool
 			}
 			string t = sb.ToString().Trim();
 			if (other) { return "0x" + Hex.ToStr(b, b.Length); }
-			return (t.Length > 0) ? t : "(empty)";
+			return (t.Length > 0) ? t : Txt.T("(empty)");
 		}
 	}
 
@@ -205,7 +214,9 @@ namespace ZoneTool
 	internal class CarModule
 	{
 		public string Id = "";
-		public string Name = "";
+		private string name = "";
+		public string Name { get { return Txt.Unit(this.name); } set { this.name = value; } }
+		public string PlainName { get { return this.name; } }
 		public string Node = "";         // PSA's name for the kind of unit: BSI, CMM (engine), ABS...
 		public string Kind = "";         // what that is in plain words
 		public string Tx = "", Rx = "";
@@ -297,8 +308,8 @@ namespace ZoneTool
 		public string Line()
 		{
 			string n = this.Number();
-			return this.Code + ((n != this.Code) ? " (" + n + ")" : "") + "  " + ((this.Text.Length > 0) ? this.Text : "no text known for this code")
-				+ ((this.Kind.Length > 0) ? "  [" + this.Kind + (this.Status >= 0 ? ", status " + this.Status.ToString("X2") : "") + "]" : "");
+			return this.Code + ((n != this.Code) ? " (" + n + ")" : "") + "  " + ((this.Text.Length > 0) ? this.Text : Txt.T("no text known for this code"))
+				+ ((this.Kind.Length > 0) ? "  [" + Txt.T(this.Kind) + (this.Status >= 0 ? Txt.F(", status {0}", this.Status.ToString("X2")) : "") + "]" : "");
 		}
 	}
 
@@ -344,7 +355,7 @@ namespace ZoneTool
 		private Dictionary<string, KeyValuePair<string, int>> circuits = new Dictionary<string, KeyValuePair<string, int>>(StringComparer.OrdinalIgnoreCase);
 		private Dictionary<string, string> odd = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-		public string Name { get { return (this.Names.Count > 0) ? this.Names[0] : "Unnamed car"; } }
+		public string Name { get { return this.Any ? Txt.T(this.Names[0]) : (this.Names.Count > 0) ? this.Names[0] : Txt.T("Unnamed car"); } }
 
 		// The same car is sold under several makes: show the name of the one the VIN stands for.
 		public void Prefer(string maker)
@@ -368,8 +379,8 @@ namespace ZoneTool
 		public string KindsHelp()
 		{
 			if (this.kinds.Length < 8) { return ""; }
-			StringBuilder sb = new StringBuilder("\n\nBODY CODES OF THIS CAR\nThe last three digits are the circuit, the first says what is wrong. 0 to 7: another unit reported it. 8 to F: this unit found it itself.");
-			for (int i = 0; i < 8; i++) { sb.Append("\n- " + i + " or " + (i + 8).ToString("X") + ": " + this.kinds[i]); }
+			StringBuilder sb = new StringBuilder(Txt.T("\n\nBODY CODES OF THIS CAR\nThe last three digits are the circuit, the first says what is wrong. 0 to 7: another unit reported it. 8 to F: this unit found it itself."));
+			for (int i = 0; i < 8; i++) { sb.Append(Txt.F("\n- {0} or {1}: {2}", i, (i + 8).ToString("X"), this.kinds[i])); }
 			return sb.ToString();
 		}
 
@@ -402,7 +413,7 @@ namespace ZoneTool
 			r.odd = Json.Texts(root, "odd");
 			foreach (Dictionary<string, object> m in (IList)root["modules"]) { r.Modules.Add(r.ReadModule(m, sets)); }
 			if (root.ContainsKey("others")) { foreach (Dictionary<string, object> m in (IList)root["others"]) { r.Others.Add(r.ReadOther(m)); } }
-			if (r.Modules.Count == 0) { throw new InvalidDataException("no modules in it"); }
+			if (r.Modules.Count == 0) { throw new InvalidDataException(Txt.T("no modules in it")); }
 			return r;
 		}
 
@@ -605,7 +616,7 @@ namespace ZoneTool
 					string type, four = code.Substring(0, 4);
 					bool known = mod.FailureTypes.TryGetValue(four + "/" + code.Substring(4), out type) || mod.FailureTypes.TryGetValue(code.Substring(4), out type) || Ecus.FailureTypes.TryGetValue(code.Substring(4), out type);
 					if (!mod.Codes.TryGetValue(four, out t)) { t = ""; }
-					return (t.Length > 0) ? t + (known ? ". " + type : "") : "";
+					return (t.Length > 0) ? t + (known ? ". " + Txt.T(type) : "") : "";
 				}
 			}
 			if (code.Length != 4) { return ""; }
@@ -615,7 +626,7 @@ namespace ZoneTool
 			if (this.HasBodyTexts) { return this.BodyText(code); }
 			CarPack b = Cars.Body;
 			t = (b == null) ? "" : b.BodyText(code);
-			return (t.Length > 0) ? t + " (text of the " + b.Name + ")" : "";
+			return (t.Length > 0) ? Txt.F("{0} (text of the {1})", t, b.Name) : "";
 		}
 
 		// Body modules: the last three digits say which circuit, the first digit what is wrong with it.
@@ -627,15 +638,15 @@ namespace ZoneTool
 			KeyValuePair<string, int> c;
 			if (!this.circuits.TryGetValue(code.Substring(1), out c)) { return ""; }
 			int first = Convert.ToInt32(code.Substring(0, 1), 16);
-			string place = (first >= 8) ? "local" : "distant";
+			string place = (first >= 8) ? Txt.T("local") : Txt.T("distant");
 			return c.Key + ((c.Value == 2 && this.kinds.Length > 7) ? ", " + this.kinds[first & 7] + ", " + place : (c.Value >= 1) ? ", " + place : "");
 		}
 
 		// Why there is no list of fault codes in this answer.
 		internal static string NoList(string answer)
 		{
-			if (answer.Length == 0) { return "The module didn't answer the question for its fault codes."; }
-			return (answer.Length >= 6 && answer.Substring(answer.Length - 6).StartsWith("7F") && answer.EndsWith("21")) ? "The module was busy every time it was asked, so its fault codes aren't known." : "The module gave no list of fault codes.";
+			if (answer.Length == 0) { return Txt.T("The module didn't answer the question for its fault codes."); }
+			return (answer.Length >= 6 && answer.Substring(answer.Length - 6).StartsWith("7F") && answer.EndsWith("21")) ? Txt.T("The module was busy every time it was asked, so its fault codes aren't known.") : Txt.T("The module gave no list of fault codes.");
 		}
 
 		// Answer to 1902xx: 59 02, which status bits the module knows, then four bytes for each code.
@@ -647,7 +658,7 @@ namespace ZoneTool
 			if (at < 0) { r.Doubt = NoList(answer); return r; }
 			byte[] d = Hex.ToBytes(answer.Substring(at));
 			r.Answered = true;
-			if (d.Length > 3 && (d.Length - 3) % 4 != 0) { r.Doubt = "The answer has " + (d.Length - 3) + " bytes of codes, which isn't a multiple of 4. Check the codes against the raw answer."; }
+			if (d.Length > 3 && (d.Length - 3) % 4 != 0) { r.Doubt = Txt.F("The answer has {0} bytes of codes, which isn't a multiple of 4. Check the codes against the raw answer.", d.Length - 3); }
 			for (int p = 3; p + 4 <= d.Length; p += 4)
 			{
 				CarFault f = new CarFault { Code = d[p].ToString("X2") + d[p + 1].ToString("X2") + d[p + 2].ToString("X2"), Status = d[p + 3], Standard = true };
@@ -671,7 +682,7 @@ namespace ZoneTool
 			int at = Hex.Find(answer, "57");
 			if (at < 0) { r.Doubt = NoList(answer); return r; }
 			byte[] d = Hex.ToBytes(answer.Substring(at));
-			if (d.Length < 2) { r.Doubt = "The answer is cut off."; return r; }
+			if (d.Length < 2) { r.Doubt = Txt.T("The answer is cut off."); return r; }
 			r.Answered = true;
 			int n = d[1], have = d.Length - 2, start = 2, permanent = -1;
 			int size = (mod == null) ? 0 : mod.FaultSize;
@@ -683,7 +694,7 @@ namespace ZoneTool
 			else
 			{
 				if (size == 0) { size = (have > 3 * n) ? 3 : 2; }
-				r.Doubt = "The answer has " + have + " bytes for " + n + " codes, which doesn't add up. Check the codes against the raw answer.";
+				r.Doubt = Txt.F("The answer has {0} bytes for {1} codes, which doesn't add up. Check the codes against the raw answer.", have, n);
 			}
 			for (int i = 0; i < n && start + (i + 1) * size <= d.Length; i++)
 			{
@@ -722,9 +733,9 @@ namespace ZoneTool
 				for (int i = 0; i < parts.Count && several; i++)
 				{
 					List<string> w = who[parts[i]];
-					parts[i] = parts[i] + " (if " + ((w.Count > 3) ? w[0] + " or " + (w.Count - 1) + " others" : string.Join(" or ", w.ToArray())) + ")";
+					parts[i] = Txt.F("{0} (if {1})", parts[i], (w.Count > 3) ? Txt.F("{0} or {1} others", w[0], w.Count - 1) : string.Join(Txt.T(" or "), w.ToArray()));
 				}
-				if (parts.Count > 3) { int more = parts.Count - 3; parts.RemoveRange(3, more); parts.Add("or one of " + more + " other meanings"); }
+				if (parts.Count > 3) { int more = parts.Count - 3; parts.RemoveRange(3, more); parts.Add(Txt.F("or one of {0} other meanings", more)); }
 				f.Text = string.Join("; ", parts.ToArray());
 			}
 			return r;
@@ -751,7 +762,7 @@ namespace ZoneTool
 			if (Regex.IsMatch(code, "^[0-9A-F]{4}([0-9A-F]{2})?$"))
 			{
 				string t = this.BodyText(code);
-				if (t.Length > 0) { r.Add(code + "  " + t + "  (body and comfort modules)"); }
+				if (t.Length > 0) { r.Add(Txt.F("{0}  {1}  (body and comfort modules)", code, t)); }
 				foreach (CarModule m in this.Modules)
 				{
 					if (!m.Codes.TryGetValue(code, out t)) { t = (code.Length == 6 && m.Codes.ContainsKey(code.Substring(0, 4))) ? this.FaultText(m, code) : ""; }
@@ -772,7 +783,7 @@ namespace ZoneTool
 			foreach (KeyValuePair<string, KeyValuePair<string, int>> c in this.circuits)
 			{
 				if (r.Count >= most) { return r; }
-				if (Has(c.Value.Key, words)) { r.Add("?" + c.Key + "  " + c.Value.Key + (c.Value.Value > 0 ? "  (body and comfort modules; first digit = what is wrong)" : "  (body and comfort modules)")); }
+				if (Has(c.Value.Key, words)) { r.Add("?" + c.Key + "  " + c.Value.Key + (c.Value.Value > 0 ? Txt.T("  (body and comfort modules; first digit = what is wrong)") : Txt.T("  (body and comfort modules)"))); }
 			}
 			return r;
 		}
@@ -803,10 +814,12 @@ namespace ZoneTool
 	// Reading the pack files.
 	internal static class Json
 	{
-		public static Dictionary<string, object> File(string path)
+		public static Dictionary<string, object> File(string path) { return Parse(System.IO.File.ReadAllText(path, Encoding.UTF8)); }
+
+		public static Dictionary<string, object> Parse(string text)
 		{
 			JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = int.MaxValue, RecursionLimit = 100 };
-			return (Dictionary<string, object>)js.DeserializeObject(System.IO.File.ReadAllText(path, Encoding.UTF8));
+			return (Dictionary<string, object>)js.DeserializeObject(text);
 		}
 
 		public static List<List<KeyValuePair<long, string>>> Sets(Dictionary<string, object> root)

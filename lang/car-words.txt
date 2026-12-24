@@ -1,0 +1,212 @@
+# Words of the car data that occur most: states of values, and a few names. tools/langs.py puts them in the
+# language files. Any other text of the car data can be added here too, one on each line, exactly as it is in packs/.
+Off
+On
+OFF
+ON
+Present
+Absent
+ABSENT
+PRESENT
+Yes
+No
+YES
+NO
+Active
+Inactive
+Activated
+Deactivated
+Not activated
+Invalid value
+Invalid
+Faulty
+Fault
+No fault
+Neutral
+Released
+Pressed
+Not available
+Not defined
+NOT DEFINED
+Reverse gear
+Reverse
+Engine running
+Initialisation
+Not used
+In preparation
+Autonomous starting
+Driven starting
+Driven restarting
+Autonomous restarting
+ECU locked
+ECU is not locked
+ECU not locked
+ECU paired
+No problem found
+Awaiting response from BSI
+BSI response incorrect
+Status active
+Status inactive
+After-sales status
+Function absent
+Function present
+Function activated
+Function deactivated
+Function inhibited
+No control
+No requirement
+Closed loop
+Open loop
+Open loop (fault)
+Authorised
+Not authorised
+Programmed 1 times
+Programmed 2 times
+Programmed 3 times
+Programmed
+Not programmed
+The engine stopped
+Not specified
+Unspecified
+Disabled
+Enabled
+Ratio 1
+Ratio 2
+Ratio 3
+Ratio 4
+Ratio 5
+Ratio 6
+First gear engaged
+Second gear engaged
+Third gear engaged
+Fourth gear engaged
+Fifth gear engaged
+Sixth gear engaged
+Reverse gear engaged
+Gear engaged
+Unknown
+Closed
+Open
+Shut
+All models
+On standby
+Stand-by
+Waiting
+Manual gearbox
+Automatic gearbox
+Inhibited
+Normal
+Normal operation
+Valid identifier
+Invalid identifier
+Invalid status
+Not controlled
+Controlled
+Without air conditioning
+Automatic parking brake
+Daytime running lights
+Parking assistance
+Blind spot monitoring
+Idling
+Released position
+Pressed position
+Not carried out
+None
+Starting
+Restarting
+Button pressed
+Button released
+Pedal pressed
+Off / Inactive
+On / Active
+Off / Absent
+On / Present
+English
+German
+Spanish
+Italian
+Dutch
+French
+Portuguese
+TURKISH
+Locked
+Unlocked
+Lit
+Not lit
+Reserved
+Left-hand drive
+Right-hand drive
+No movement
+Transitory status
+Programming done
+Learning not carried out
+Left
+Right
+Rich
+Lean
+Intermediate position
+Relay not activated
+Diesel
+Petrol
+Starting authorised
+Control active
+Not operational
+Position 1
+Position 2
+Position 3
+Level 1
+Level 2
+Level 3
+Done
+Manual
+Automatic
+Europe
+Declutched
+Anti-clockwise
+Clockwise
+Alternator
+Driver absent
+Partial
+Normal pressure
+Low pressure
+High pressure
+No air conditioning
+Engine speed
+Name of the Supplier
+Vehicle speed
+Equipment part number
+Software version
+Hardware version
+Equipment additional reference
+Battery voltage
+Software edition
+Software reference
+Supplier
+Downloading date
+Engine coolant temperature
+Coolant temperature
+Number of downloads
+Type of gearbox
+Version
+Application
+Vehicle mileage
+Mileage
+Production date
+Air conditioning pressure sensor
+Diagnostic version
+Engine cooling management
+Additional heating
+Number
+Accelerator pedal position
+Gearbox
+Time
+Cruise control
+Part serial number
+Serial number
+Calibration version
+Engine status
+Control unit supply voltage
+Tyre type
+STEERING WHEEL ANGLE
+ECU identification (part numbers, versions)
+No name known

@@ -21,139 +21,6 @@ namespace ZoneTool
 {
 	internal partial class MainForm : Form
 	{
-		// Token: 0x0600006E RID: 110 RVA: 0x00004E08 File Offset: 0x00003008
-		private string T(string key)
-		{
-			Dictionary<string, string> dictionary = new Dictionary<string, string>
-			{
-				{
-					"auto",
-					"Autodetect"
-				},
-				{
-					"conn",
-					"Yhdist\u00e4"
-				},
-				{
-					"disc",
-					"Katkaise"
-				},
-				{
-					"noconn",
-					"Ei yhteytt\u00e4"
-				},
-				{
-					"module",
-					"Ohjainlaite (ECU):"
-				},
-				{
-					"read",
-					"Lue"
-				},
-				{
-					"scan",
-					"Skannaa"
-				},
-				{
-					"write",
-					"Kirjoita"
-				},
-				{
-					"dtcr",
-					"Lue DTC"
-				},
-				{
-					"dtcc",
-					"Tyhjenn\u00e4 DTC"
-				},
-				{
-					"connto",
-					"Yhdistetty "
-				},
-				{
-					"pin",
-					"Lue PIN"
-				},
-				{
-					"tools",
-					"Ty\u00f6kalut"
-				},
-				{
-					"restore",
-					"Palauta konfiguraatio backupista\u2026"
-				},
-				{
-					"ripper",
-					"Diagbox DataRipper (rippaa selitteet)"
-				}
-			};
-			Dictionary<string, string> dictionary2 = new Dictionary<string, string>
-			{
-				{
-					"auto",
-					"Autodetect"
-				},
-				{
-					"conn",
-					"Connect"
-				},
-				{
-					"disc",
-					"Disconnect"
-				},
-				{
-					"noconn",
-					"Not connected"
-				},
-				{
-					"module",
-					"ECU:"
-				},
-				{
-					"read",
-					"Read"
-				},
-				{
-					"scan",
-					"Scan"
-				},
-				{
-					"write",
-					"Write"
-				},
-				{
-					"dtcr",
-					"Read DTC"
-				},
-				{
-					"dtcc",
-					"Clear DTC"
-				},
-				{
-					"connto",
-					"Connected "
-				},
-				{
-					"pin",
-					"Read PIN"
-				},
-				{
-					"tools",
-					"Tools"
-				},
-				{
-					"restore",
-					"Restore config from backup\u2026"
-				},
-				{
-					"ripper",
-					"Diagbox DataRipper (rip descriptions)"
-				}
-			};
-			Dictionary<string, string> dictionary3 = (this.lang == "fi") ? dictionary : dictionary2;
-			return dictionary3.ContainsKey(key) ? dictionary3[key] : key;
-		}
-
 		// Transport list: index 0 = Arduino (serial, arduino-psa-diag), 1 = Demo (no hardware),
 		// 2 = J2534 PassThru adapter (read-only, see J2534Transport.cs).
 		private bool J2534Sel()
@@ -166,7 +33,7 @@ namespace ZoneTool
 		{
 			if (this.curMod != null && string.IsNullOrEmpty(this.curMod.Key))
 			{
-				MessageBox.Show((this.lang == "fi") ? "T\u00e4lle ohjainlaitteelle ei ole avausavainta, joten kirjoitus ei ole mahdollista." : "There is no unlock key for this ECU, so writing is not possible. Reading still works.", "No unlock key", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				MessageBox.Show(Txt.T("There is no unlock key for this ECU, so writing is not possible. Reading still works."), Txt.T("No unlock key"), MessageBoxButtons.OK, MessageBoxIcon.Information);
 				return true;
 			}
 			return false;
@@ -177,12 +44,12 @@ namespace ZoneTool
 		{
 			if (this.trans is ReplayTransport)
 			{
-				MessageBox.Show((this.lang == "fi") ? "T\u00e4m\u00e4 on tallenne, ei auto." : "This is a recording, not a car. Nothing can be written to it.", "Replay", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				MessageBox.Show(Txt.T("This is a recording, not a car. Nothing can be written to it."), Txt.T("Replay"), MessageBoxButtons.OK, MessageBoxIcon.Information);
 				return true;
 			}
 			if (this.trans is J2534Transport)
 			{
-				MessageBox.Show((this.lang == "fi") ? "J2534-yhteys on t\u00e4ss\u00e4 versiossa vain luku. Kirjoitus, avaus ja vikakoodien tyhjennys on estetty." : "The J2534 connection is read-only in this build. Writing, unlocking and clearing fault codes are blocked.", "J2534 read-only", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				MessageBox.Show(Txt.T("The J2534 connection is read-only in this build. Writing, unlocking and clearing fault codes are blocked."), Txt.T("J2534 read-only"), MessageBoxButtons.OK, MessageBoxIcon.Information);
 				return true;
 			}
 			return false;
@@ -191,7 +58,7 @@ namespace ZoneTool
 		private bool OnlyReads()
 		{
 			if (this.curMod == null || this.curMod.Car == null) { return false; }
-			MessageBox.Show((this.lang == "fi") ? "T\u00e4m\u00e4 moduuli on vain luku." : "This program only reads this module. Clearing codes and rebooting it are not possible here.", this.curMod.Id, MessageBoxButtons.OK, MessageBoxIcon.Information);
+			MessageBox.Show(Txt.T("This program only reads this module. Clearing codes and rebooting it are not possible here."), this.curMod.Id, MessageBoxButtons.OK, MessageBoxIcon.Information);
 			return true;
 		}
 
@@ -324,34 +191,11 @@ namespace ZoneTool
 				Cfg.Save();
 				this.Render();
 			};
-			this.fiOn = Flags.Fi();
-			this.fiOff = Flags.Dim(this.fiOn);
-			this.gbOn = Flags.Gb();
-			this.gbOff = Flags.Dim(this.gbOn);
-			this.flagFi = new PictureBox
-			{
-				Width = 28,
-				Height = 18,
-				Top = 12,
-				Image = this.fiOn,
-				Cursor = Cursors.Hand
-			};
-			this.flagGb = new PictureBox
-			{
-				Width = 28,
-				Height = 18,
-				Top = 12,
-				Image = this.gbOn,
-				Cursor = Cursors.Hand
-			};
-			this.flagFi.Click += delegate(object s, EventArgs e)
-			{
-				this.SetLang("fi");
-			};
-			this.flagGb.Click += delegate(object s, EventArgs e)
-			{
-				this.SetLang("en");
-			};
+			this.cbLang = new ComboBox { Top = 10, Width = 130, DropDownStyle = ComboBoxStyle.DropDownList, MaxDropDownItems = 24 };
+			this.FillLanguages();
+			// Look at the files again, so a language that is being made can be tried without a restart.
+			this.cbLang.DropDown += delegate(object s, EventArgs e) { this.ReadLanguages(); };
+			this.cbLang.SelectionChangeCommitted += delegate(object s, EventArgs e) { this.SetLang(((Language)this.cbLang.SelectedItem).Code); };
 			top.Controls.AddRange(new Control[]
 			{
 				this.cbTrans,
@@ -361,13 +205,11 @@ namespace ZoneTool
 				this.lblStatus,
 				this.btnLog,
 				this.chkDecoded,
-				this.flagFi,
-				this.flagGb
+				this.cbLang
 			});
 			top.Resize += delegate(object s, EventArgs e)
 			{
-				this.flagGb.Left = top.Width - 40;
-				this.flagFi.Left = top.Width - 74;
+				this.cbLang.Left = top.Width - 140;
 			};
 			Panel row2 = new Panel
 			{
@@ -378,11 +220,11 @@ namespace ZoneTool
 			{
 				Left = 10,
 				Top = 24,
-				Width = 120
+				Width = 56
 			};
 			this.cbModule = new ComboBox
 			{
-				Left = 132,
+				Left = 68,
 				Top = 21,
 				Width = 270,
 				DropDownWidth = 560,
@@ -395,9 +237,9 @@ namespace ZoneTool
 			};
 			this.btnRead = new Button
 			{
-				Left = 410,
+				Left = 346,
 				Top = 20,
-				Width = 72,
+				Width = 84,
 				Height = 26
 			};
 			this.btnRead.Click += delegate(object s, EventArgs e)
@@ -406,22 +248,22 @@ namespace ZoneTool
 			};
 			this.btnScan = new Button
 			{
-				Left = 486,
+				Left = 434,
 				Top = 20,
-				Width = 80,
+				Width = 88,
 				Height = 26
 			};
 			this.btnScan.Click += delegate(object s, EventArgs e)
 			{
 				this.DoScan();
 			};
-			this.btnFull = new Button { Left = 570, Top = 20, Width = 96, Height = 26 };
+			this.btnFull = new Button { Left = 526, Top = 20, Width = 124, Height = 26 };
 			this.btnFull.Click += delegate(object s, EventArgs e) { this.ShowCodes(true); };
 			this.btnWrite = new Button
 			{
-				Left = 670,
+				Left = 654,
 				Top = 20,
-				Width = 92,
+				Width = 100,
 				Height = 26,
 				Enabled = false
 			};
@@ -431,9 +273,9 @@ namespace ZoneTool
 			};
 			this.btnDtcR = new Button
 			{
-				Left = 766,
+				Left = 758,
 				Top = 20,
-				Width = 84,
+				Width = 108,
 				Height = 26
 			};
 			this.btnDtcR.Click += delegate(object s, EventArgs e)
@@ -442,9 +284,9 @@ namespace ZoneTool
 			};
 			this.btnDtcC = new Button
 			{
-				Left = 854,
+				Left = 870,
 				Top = 20,
-				Width = 96,
+				Width = 112,
 				Height = 26
 			};
 			this.btnDtcC.Click += delegate(object s, EventArgs e)
@@ -453,9 +295,9 @@ namespace ZoneTool
 			};
 			this.btnPin = new Button
 			{
-				Left = 954,
+				Left = 986,
 				Top = 20,
-				Width = 92,
+				Width = 100,
 				Height = 26,
 				Visible = Cfg.Pin
 			};
@@ -527,8 +369,8 @@ namespace ZoneTool
 			this.menuProfiles = new ToolStripMenuItem();
 			ToolStripMenuItem pAcc = new ToolStripMenuItem("ACC + LPA");
 			pAcc.Click += delegate(object s, EventArgs e) { this.ApplyProfile("ACC", "ACC + LPA"); };
-			ToolStripMenuItem pPark = new ToolStripMenuItem("Park Assist");
-			pPark.Click += delegate(object s, EventArgs e) { this.ApplyProfile("PARK", "Park Assist"); };
+			ToolStripMenuItem pPark = new ToolStripMenuItem(Txt.T("Park Assist"));
+			pPark.Click += delegate(object s, EventArgs e) { this.ApplyProfile("PARK", Txt.T("Park Assist")); };
 			this.menuProfiles.DropDownItems.Add(pAcc);
 			this.menuProfiles.DropDownItems.Add(pPark);
 			this.AddCarMenu();
@@ -557,6 +399,7 @@ namespace ZoneTool
 			this.menuTools.DropDownItems.Add(this.menuLocks);
 			this.menuTools.DropDownItems.Add(this.menuRestore);
 			this.menuTools.DropDownItems.Add(new ToolStripSeparator());
+			this.menuTools.DropDownItems.Add(this.menuLang);
 			this.menuTools.DropDownItems.Add(this.menuAbout);
 			menuStrip.Items.Add(this.menuTools);
 			this.pnlFields = new DBFlowPanel
@@ -595,7 +438,7 @@ namespace ZoneTool
 				Left = 8,
 				Top = 4,
 				AutoSize = true,
-				Text = "\u2615 Support: buymeacoffee.com/plagufin"
+				Text = Txt.T("\u2615 Support: buymeacoffee.com/plagufin")
 			};
 			linkLabel.LinkClicked += delegate(object s, LinkLabelLinkClickedEventArgs e)
 			{
@@ -655,7 +498,6 @@ namespace ZoneTool
 			base.Controls.Add(menuStrip);
 			base.MainMenuStrip = menuStrip;
 			Cfg.Load();
-			this.lang = Cfg.Lang;
 			this.btnPin.Visible = Cfg.Pin;
 			if (this.chkDecoded != null)
 			{
@@ -674,13 +516,13 @@ namespace ZoneTool
 			{
 				this.cbPort.SelectedItem = Cfg.Port;
 			}
-			if (!string.IsNullOrEmpty(Cfg.Car)) { this.How("used last time", "viimeksi k\u00e4ytetty"); }
+			if (!string.IsNullOrEmpty(Cfg.Car)) { this.How(LastTime, ""); }
 			this.ApplyTheme(menuStrip);
 			this.PopulateModules(Data.Modules);
 			this.SetLang(this.lang);
 			base.FormClosing += delegate(object s, FormClosingEventArgs e)
 			{
-				Cfg.Lang = this.lang;
+				Cfg.Lang = Txt.Current.Code;
 				if (this.cbTrans.SelectedItem != null)
 				{
 					Cfg.Transport = this.cbTrans.SelectedItem.ToString();
@@ -707,10 +549,10 @@ namespace ZoneTool
 				string bdir = Path.Combine(Plat.DataDir, "backup");
 				int moved = 0;
 				foreach (string old in Plat.OldBackupDirs) { moved += Plat.CopyOldBackups(old, bdir); }
-				if (Cars.Problems.Length > 0) { this.L("Car packs: " + Cars.Problems); }
-				this.L(((this.lang == "fi") ? "Varmuuskopiot: " : "Backups: ") + bdir + ((moved > 0) ? ("  (+" + moved + ")") : ""));
-				this.flagGb.Left = top.Width - 40;
-				this.flagFi.Left = top.Width - 74;
+				if (Txt.Problems.Length > 0) { this.L(Txt.F("Languages: {0}", Txt.Problems)); }
+				if (Cars.Problems.Length > 0) { this.L(Txt.F("Car packs: {0}", Cars.Problems)); }
+				this.L(Txt.F("Backups: {0}{1}", bdir, (moved > 0) ? ("  (+" + moved + ")") : ""));
+				this.cbLang.Left = top.Width - 140;
 				this.logo.Left = row2.Width - 80;
 				// Before the window was shown the log counted as hidden.
 				this.UpdateLogBtn();
@@ -821,52 +663,85 @@ namespace ZoneTool
 		}
 
 		// Token: 0x06000075 RID: 117 RVA: 0x0000665C File Offset: 0x0000485C
+		private void FillLanguages()
+		{
+			this.cbLang.Items.Clear();
+			foreach (Language x in Txt.All) { this.cbLang.Items.Add(x); }
+			this.cbLang.SelectedItem = Txt.Current;
+		}
+
+		// Reads the files again, so a translator sees a change without a restart.
+		private void ReadLanguages()
+		{
+			string before = Txt.Problems;
+			Txt.Load();
+			if (Txt.Problems.Length > 0 && Txt.Problems != before) { this.L(Txt.F("Languages: {0}", Txt.Problems)); }
+			this.FillLanguages();
+		}
+
+		// Puts a file with every text in the user's data folder, ready to be translated.
+		private void AddLanguage()
+		{
+			string dir = Path.Combine(Plat.DataDir, "lang"), file = Path.Combine(dir, "template.json");
+			try
+			{
+				Directory.CreateDirectory(dir);
+				File.Copy(Path.Combine(Path.Combine(Plat.AppDir, "lang"), "template.json"), file, true);
+			}
+			catch (Exception ex) { MessageBox.Show(this, Txt.F("Could not save: {0}", ex.Message), this.Text); return; }
+			MessageBox.Show(this, Txt.F("This file has every text of the program:\n{0}\n\n1. Rename it to the code of the language, such as de.json or pt.json.\n2. Open it in Notepad. Put the name of the language behind \"language\", and a translation between the empty quotes behind each text. What you leave empty stays English. Keep {{0}}, {{1}} and so on.\n3. Pick the language at the top right of this window. Pick it again to see later changes.", file), Txt.T("Add a language"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+			try { Plat.OpenUrl(dir); } catch { }
+		}
+
 		private void SetLang(string l)
 		{
-			this.lang = l;
-			this.flagFi.Image = ((l == "fi") ? this.fiOn : this.fiOff);
-			this.flagGb.Image = ((l == "en") ? this.gbOn : this.gbOff);
-			this.btnAuto.Text = this.T("auto");
-			this.btnConn.Text = ((this.trans != null && this.trans.IsOpen) ? this.T("disc") : this.T("conn"));
-			this.lblMod.Text = this.T("module");
-			this.btnRead.Text = this.T("read");
-			this.btnScan.Text = this.T("scan");
-			this.btnWrite.Text = this.T("write");
-			this.btnDtcR.Text = this.T("dtcr");
-			this.btnDtcC.Text = this.T("dtcc");
-			this.btnPin.Text = this.T("pin");
+			Txt.Use(l);
+			Cfg.Lang = Txt.Current.Code;
+			this.FillLanguages();
+			this.NameModules();
+			this.btnAuto.Text = Txt.T("Autodetect");
+			this.btnConn.Text = ((this.trans != null && this.trans.IsOpen) ? (Txt.T("Disconnect")) : (Txt.T("Connect")));
+			this.lblMod.Text = Txt.T("ECU:");
+			this.btnRead.Text = Txt.T("Read");
+			this.btnScan.Text = Txt.T("Scan");
+			this.btnWrite.Text = Txt.T("Write");
+			this.btnDtcR.Text = Txt.T("Read DTC");
+			this.btnDtcC.Text = Txt.T("Clear DTC");
+			this.btnPin.Text = Txt.T("Read PIN");
 			if (this.menuTools != null)
 			{
-				this.menuTools.Text = this.T("tools");
+				this.menuTools.Text = Txt.T("Tools");
 			}
 			if (this.menuRestore != null)
 			{
-				this.menuRestore.Text = this.T("restore");
+				this.menuRestore.Text = Txt.T("Restore config from backup\u2026");
 			}
 			{
-				if (this.menuView != null) { this.menuView.Text = (this.lang == "fi") ? "Varmuuskopion tarkastelu" : "View backup"; }
-				if (this.menuProfiles != null) { this.menuProfiles.Text = (this.lang == "fi") ? "Valmiit profiilit (kirjoita kaikki moduulit)" : "Ready profiles (write all modules)"; }
-				if (this.menuClassic != null) { this.menuClassic.Text = (this.lang == "fi") ? "Klassinen BSI (2004)..." : "Classic BSI (2004)..."; }
-				if (this.menuMapped != null) { this.menuMapped.Text = (this.lang == "fi") ? "Pura mapped-zonet (35-taulu)" : "Build mapped zones (35 table)"; }
-				if (this.menuDoors != null) { this.menuDoors.Text = (this.lang == "fi") ? "Liukuovet (MDPLC): live ja testi\u2026" : "Sliding doors (MDPLC): live view and test\u2026"; }
-				if (this.menuLocks != null) { this.menuLocks.Text = (this.lang == "fi") ? "Keskuslukitus (BSI): live ja testi\u2026" : "Central locking (BSI): live view and test\u2026"; }
-				if (this.menuExport != null) { this.menuExport.Text = (this.lang == "fi") ? "Vie luettu konfiguraatio (.txt)" : "Export read config (.txt)"; }
-				if (this.menuSave != null) { this.menuSave.Text = (this.lang == "fi") ? "Tallenna konfiguraatio (.csv backup)" : "Save configuration (.csv backup)"; }
-				if (this.menuCompare != null) { this.menuCompare.Text = (this.lang == "fi") ? "Vertaa varmuuskopioita" : "Compare backups"; }
-				if (this.menuClone != null) { this.menuClone.Text = (this.lang == "fi") ? "Kloonaa referenssidumpista…" : "Clone from reference dump…"; }
-				if (this.menuBackupAll != null) { this.menuBackupAll.Text = (this.lang == "fi") ? "Varmuuskopioi koko auto" : "Full-vehicle backup"; }
-				if (this.menuSecured != null) { this.menuSecured.Text = (this.lang == "fi") ? "Suojaus / jäljitettävyys (2901/2104…)" : "Secured / traceability (2901/2104…)"; }
-				if (this.menuReset != null) { this.menuReset.Text = (this.lang == "fi") ? "Buuttaa valittu ECU" : "Reboot selected ECU"; }
-				if (this.menuSearchAll != null) { this.menuSearchAll.Text = (this.lang == "fi") ? "Hae zoneja kaikista ECU:ista…" : "Search zones across ECUs…"; }
+				if (this.menuView != null) { this.menuView.Text = Txt.T("View backup"); }
+				if (this.menuProfiles != null) { this.menuProfiles.Text = Txt.T("Ready profiles (write all modules)"); }
+				if (this.menuClassic != null) { this.menuClassic.Text = Txt.T("Classic BSI (2004)..."); }
+				if (this.menuMapped != null) { this.menuMapped.Text = Txt.T("Build mapped zones (35 table)"); }
+				if (this.menuDoors != null) { this.menuDoors.Text = Txt.T("Sliding doors (MDPLC): live view and test\u2026"); }
+				if (this.menuLocks != null) { this.menuLocks.Text = Txt.T("Central locking (BSI): live view and test\u2026"); }
+				if (this.menuExport != null) { this.menuExport.Text = Txt.T("Export read config (.txt)"); }
+				if (this.menuSave != null) { this.menuSave.Text = Txt.T("Save configuration (.csv backup)"); }
+				if (this.menuCompare != null) { this.menuCompare.Text = Txt.T("Compare backups"); }
+				if (this.menuClone != null) { this.menuClone.Text = Txt.T("Clone from reference dump\u2026"); }
+				if (this.menuBackupAll != null) { this.menuBackupAll.Text = Txt.T("Full-vehicle backup"); }
+				if (this.menuSecured != null) { this.menuSecured.Text = Txt.T("Secured / traceability (2901/2104\u2026)"); }
+				if (this.menuReset != null) { this.menuReset.Text = Txt.T("Reboot selected ECU"); }
+				if (this.menuSearchAll != null) { this.menuSearchAll.Text = Txt.T("Search zones across ECUs\u2026"); }
 			}
 			if ((this.trans == null || !this.trans.IsOpen) && !this.busy)
 			{
-				this.lblStatus.Text = this.T("noconn");
+				this.lblStatus.Text = Txt.T("Not connected");
 				this.lblStatus.ForeColor = Theme.Red;
 			}
-			if (this.lblSearch != null) { this.lblSearch.Text = (this.lang == "fi") ? "Hae:" : "Search:"; }
+			else if (!this.busy) { this.lblStatus.Text = Txt.F("Connected {0}", this.ConnTarget()); }
+			if (this.lblSearch != null) { this.lblSearch.Text = Txt.T("Search:"); }
 			this.ShowCarTexts();
 			this.UpdateLogBtn();
+			foreach (Control c in new Control[] { this.btnConn, this.btnFull, this.lblSearch }) { Theme.Fit(c.Parent); }
 			this.Render();
 		}
 
@@ -875,18 +750,18 @@ namespace ZoneTool
 		{
 			if (this.btnLog != null && this.logPanel != null)
 			{
-				this.btnLog.Text = (this.logPanel.Visible ? ((this.lang == "fi") ? "Piilota loki" : "Hide log") : ((this.lang == "fi") ? "N\u00e4yt\u00e4 loki" : "Show log"));
+				this.btnLog.Text = (this.logPanel.Visible ? (Txt.T("Hide log")) : (Txt.T("Show log")));
 			}
 			if (this.chkDecoded != null)
 			{
-				this.chkDecoded.Text = ((this.lang == "fi") ? "Vain selke\u00e4t" : "Decoded only");
+				this.chkDecoded.Text = Txt.T("Decoded only");
 			}
 		}
 		// The word in front of a problem in the log.
-		private string Er { get { return (this.lang == "fi") ? "VIRHE" : "ERROR"; } }
+		private string Er { get { return Txt.T("ERROR"); } }
 
 		// The word in front of a value that didn't read back as written.
-		private string Check { get { return (this.lang == "fi") ? "TARKISTA " : "CHECK "; } }
+		private string Check { get { return Txt.T("CHECK "); } }
 
 		private Module securedMod;
 		private class ProfOp { public string Zone; public string Set; public int At = -1; public string Val; }
@@ -894,6 +769,8 @@ namespace ZoneTool
 
 		// Token: 0x04000040 RID: 64
 		private ComboBox cbTrans;
+
+		private ComboBox cbLang;
 
 		// Token: 0x04000041 RID: 65
 		private ComboBox cbPort;
@@ -977,26 +854,8 @@ namespace ZoneTool
 		// Token: 0x04000050 RID: 80
 		private Label lblMod;
 
-		// Token: 0x04000051 RID: 81
-		private PictureBox flagFi;
-
-		// Token: 0x04000052 RID: 82
-		private PictureBox flagGb;
-
 		// Token: 0x04000053 RID: 83
 		private PictureBox logo;
-
-		// Token: 0x04000054 RID: 84
-		private Bitmap fiOn;
-
-		// Token: 0x04000055 RID: 85
-		private Bitmap fiOff;
-
-		// Token: 0x04000056 RID: 86
-		private Bitmap gbOn;
-
-		// Token: 0x04000057 RID: 87
-		private Bitmap gbOff;
 
 		// Token: 0x04000058 RID: 88
 		private ITransport trans;
@@ -1011,7 +870,7 @@ namespace ZoneTool
 		private List<Module> shown = new List<Module>();
 
 		// Token: 0x0400005C RID: 92
-		private string lang = "fi";
+		private string lang { get { return Txt.Current.Code; } }
 
 		// Token: 0x0400005D RID: 93
 		private bool busy = false;

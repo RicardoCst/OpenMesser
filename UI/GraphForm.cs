@@ -49,7 +49,7 @@ namespace ZoneTool
 		private ListView table;
 
 		public GraphForm(ITransport tr, bool isDemo, Action<string> log)
-			: base("Live values and graphs: " + Cars.Current.Title, new string[] { "Graphs", "Choose values", "Table", "How to use this" }, isDemo, log)
+			: base(Txt.F("Live values and graphs: {0}", Cars.Current.Title), new string[] { Txt.T("Graphs"), Txt.T("Choose values"), Txt.T("Table"), Txt.T("How to use this") }, isDemo, log)
 		{
 			this.demo = isDemo ? new DemoCar(Cars.Current) : null;
 			this.tr = isDemo ? this.demo : tr;
@@ -58,11 +58,11 @@ namespace ZoneTool
 			this.BuildGraphs(this.Pages[0]);
 			this.BuildPick(this.Pages[1]);
 			this.table = this.NewList(this.Pages[2], 10, 10, 956, 544);
-			this.table.Columns.Add("Time", 110);
-			this.table.Columns.Add("Value", 420);
-			this.table.Columns.Add("Reading", 260);
-			this.table.Columns.Add("Raw", 140);
-			this.HelpPage(this.Pages[3], HelpText);
+			this.table.Columns.Add(Txt.T("Time"), 110);
+			this.table.Columns.Add(Txt.T("Value"), 420);
+			this.table.Columns.Add(Txt.T("Reading"), 260);
+			this.table.Columns.Add(Txt.T("Raw"), 140);
+			this.HelpPage(this.Pages[3], Txt.Lines(HelpText));
 			this.ShowPage(1);
 		}
 
@@ -82,28 +82,28 @@ namespace ZoneTool
 
 		private void BuildGraphs(Panel p)
 		{
-			p.Controls.Add(this.Lbl("Show:", 12, 13, 40, Theme.Sub));
+			p.Controls.Add(this.Lbl(Txt.T("Show:"), 12, 13, 40, Theme.Sub));
 			this.window = new ComboBox { Left = 54, Top = 10, Width = 130, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Theme.Input, ForeColor = Theme.Text };
-			this.window.Items.AddRange(new object[] { "Last 30 seconds", "Last minute", "Last 5 minutes", "Last 15 minutes", "Everything" });
+			this.window.Items.AddRange(new object[] { Txt.T("Last 30 seconds"), Txt.T("Last minute"), Txt.T("Last 5 minutes"), Txt.T("Last 15 minutes"), Txt.T("Everything") });
 			this.window.SelectedIndex = 1;
 			this.window.SelectedIndexChanged += delegate(object s, EventArgs e) { this.view.Invalidate(); };
 			p.Controls.Add(this.window);
-			this.pause = this.Btn("Hold still", 196, 8, 110, Theme.Card, Theme.Text);
+			this.pause = this.Btn(Txt.T("Hold still"), 196, 8, 110, Theme.Card, Theme.Text);
 			this.pause.Click += delegate(object s, EventArgs e) { this.Hold(!this.paused); };
 			p.Controls.Add(this.pause);
-			Button csv = this.Btn("Save for Excel (CSV)", 580, 8, 160, Theme.Card, Theme.Text);
+			Button csv = this.Btn(Txt.T("Save for Excel (CSV)"), 580, 8, 160, Theme.Card, Theme.Text);
 			csv.Click += delegate(object s, EventArgs e) { if (this.Any()) { this.SaveText("graphs", "values", ".csv", GraphFile.Csv(this.shown, CultureInfo.CurrentCulture)); } };
 			p.Controls.Add(csv);
-			Button png = this.Btn("Save picture", 750, 8, 110, Theme.Card, Theme.Text);
+			Button png = this.Btn(Txt.T("Save picture"), 750, 8, 110, Theme.Card, Theme.Text);
 			png.Click += delegate(object s, EventArgs e) { if (this.Any()) { this.SavePicture(); } };
 			p.Controls.Add(png);
-			Button clear = this.Btn("Clear", 870, 8, 96, Theme.Card, Theme.Text);
+			Button clear = this.Btn(Txt.T("Clear"), 870, 8, 96, Theme.Card, Theme.Text);
 			clear.Click += delegate(object s, EventArgs e) { foreach (GraphSeries g in this.shown) { g.Points.Clear(); } this.Hold(false); this.view.Invalidate(); };
 			p.Controls.Add(clear);
 			this.view = new View_ { Left = 0, Top = 44, Width = 976, Height = 500, BackColor = Theme.Panel };
 			this.view.Paint += delegate(object s, PaintEventArgs e)
 			{
-				if (this.shown.Count == 0) { TextRenderer.DrawText(e.Graphics, "Pick values on the page \"Choose values\" first.", this.Big, new Rectangle(0, 0, this.view.Width, this.view.Height), Theme.Sub, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter); return; }
+				if (this.shown.Count == 0) { TextRenderer.DrawText(e.Graphics, Txt.T("Pick values on the page \"Choose values\" first."), this.Big, new Rectangle(0, 0, this.view.Width, this.view.Height), Theme.Sub, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter); return; }
 				DateTime from, to;
 				this.Range(out from, out to);
 				this.painter.Draw(e.Graphics, this.view.ClientRectangle, this.shown, from, to, this.hover);
@@ -133,31 +133,31 @@ namespace ZoneTool
 			p.Controls.Add(this.pick);
 			this.who = this.Lbl("", 422, 13, 544, Theme.Text);
 			p.Controls.Add(this.who);
-			p.Controls.Add(this.Lbl("Search:", 12, 46, 52, Theme.Sub));
+			p.Controls.Add(this.Lbl(Txt.T("Search:"), 12, 46, 52, Theme.Sub));
 			this.filter = new TextBox { Left = 66, Top = 42, Width = 240, BorderStyle = BorderStyle.FixedSingle, BackColor = Theme.Input, ForeColor = Theme.Text };
 			this.filter.TextChanged += delegate(object s, EventArgs e) { this.FillList(); };
 			p.Controls.Add(this.filter);
-			this.settings = new CheckBox { Left = 322, Top = 42, Width = 240, Height = 22, Text = "Also settings and identification", ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat };
+			this.settings = new CheckBox { Left = 322, Top = 42, Width = 240, Height = 22, Text = Txt.T("Also settings and identification"), ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat };
 			this.settings.CheckedChanged += delegate(object s, EventArgs e) { this.FillList(); };
 			p.Controls.Add(this.settings);
 			this.count = this.Lbl("", 580, 46, 260, Theme.Sub);
 			p.Controls.Add(this.count);
-			Button none = this.Btn("Untick all", 856, 40, 110, Theme.Card, Theme.Text);
+			Button none = this.Btn(Txt.T("Untick all"), 856, 40, 110, Theme.Card, Theme.Text);
 			none.Height = 24;
 			none.Click += delegate(object s, EventArgs e) { this.shown.Clear(); this.Plan(); this.FillList(); };
 			p.Controls.Add(none);
 			this.list = this.NewList(p, 10, 74, 956, 480);
 			this.list.CheckBoxes = true;
-			this.list.Columns.Add("Tick up to " + MostLanes + " values, also from different units", 560);
-			this.list.Columns.Add("Now", 260);
-			this.list.Columns.Add("Record", 100);
+			this.list.Columns.Add(Txt.F("Tick up to {0} values, also from different units", MostLanes), 560);
+			this.list.Columns.Add(Txt.T("Now"), 260);
+			this.list.Columns.Add(Txt.T("Record"), 100);
 			this.list.ItemChecked += delegate(object s, ItemCheckedEventArgs e) { if (!this.filling) { this.Tick(e.Item); } };
 		}
 
 		private bool Any()
 		{
 			if (this.shown.Exists(delegate(GraphSeries g) { return g.Points.Count > 0; })) { return true; }
-			MessageBox.Show(this, "Nothing measured yet.", this.Text);
+			MessageBox.Show(this, Txt.T("Nothing measured yet."), this.Text);
 			return false;
 		}
 
@@ -167,7 +167,7 @@ namespace ZoneTool
 		{
 			this.paused = on;
 			this.frozen = DateTime.Now;
-			this.pause.Text = on ? "Follow again" : "Hold still";
+			this.pause.Text = on ? Txt.T("Follow again") : Txt.T("Hold still");
 			this.pause.BackColor = on ? Theme.Amber : Theme.Card;
 			this.pause.ForeColor = on ? Color.Black : Theme.Text;
 			this.scroll.Enabled = on;
@@ -198,7 +198,7 @@ namespace ZoneTool
 		private void Look()
 		{
 			this.unit = null;
-			this.who.Text = "Asking\u2026";
+			this.who.Text = Txt.T("Asking\u2026");
 			this.FillList();
 			if (this.reader != null) { this.reader.Look((CarModule)this.pick.SelectedItem); }
 			this.Plan();
@@ -227,7 +227,7 @@ namespace ZoneTool
 				this.filling = true;
 				it.Checked = false;
 				this.filling = false;
-				MessageBox.Show(this, "That is " + MostLanes + " values already. More graphs than that get too small to read. Untick one first.", this.Text);
+				MessageBox.Show(this, Txt.F("That is {0} values already. More graphs than that get too small to read. Untick one first.", MostLanes), this.Text);
 				return;
 			}
 			if (it.Checked) { this.shown.Add(new GraphSeries { Asked = (CarModule)this.pick.SelectedItem, Address = address, Record = v.Key, Value = v.Value, Who = (this.unit.Module.Kind.Length > 0) ? this.unit.Module.Kind : this.unit.Module.Name }); }
@@ -236,7 +236,7 @@ namespace ZoneTool
 			this.Plan();
 		}
 
-		private void ShowCount() { this.count.Text = this.list.Items.Count + " values, " + this.shown.Count + " ticked"; }
+		private void ShowCount() { this.count.Text = Txt.F("{0} values, {1} ticked", this.list.Items.Count, this.shown.Count); }
 
 		private void FillList()
 		{
@@ -283,7 +283,7 @@ namespace ZoneTool
 			if (!this.latest.TryGetValue(k, out d)) { return ""; }
 			this.layouts.TryGetValue(k, out lay);
 			byte[] c = v.Cut(d, lay);
-			return (c == null) ? "not sent" : v.Text(c);
+			return (c == null) ? Txt.T("not sent") : v.Text(c);
 		}
 
 		// ---------------- reading ----------------
@@ -295,7 +295,7 @@ namespace ZoneTool
 			return this.reader;
 		}
 
-		protected override string Idle { get { return (this.shown.Count > 0) ? "" : "Ready. Tick the values you want to watch."; } }
+		protected override string Idle { get { return (this.shown.Count > 0) ? "" : Txt.T("Ready. Tick the values you want to watch."); } }
 
 		protected override int Collect()
 		{
@@ -312,7 +312,7 @@ namespace ZoneTool
 				{
 					if (e.Unit == null || e.Asked != this.pick.SelectedItem) { continue; }
 					this.unit = e.Unit;
-					this.who.Text = (e.Unit.Module == Obd.Module) ? "This engine gives " + e.Unit.Layout.Order.Count + " of the standard records." : e.Unit.Who() + ((e.Unit.Maybe.Count > 1) ? ". Pick the type you have below it in the list." : "");
+					this.who.Text = (e.Unit.Module == Obd.Module) ? Txt.F("This engine gives {0} of the standard records.", e.Unit.Layout.Order.Count) : e.Unit.Who() + ((e.Unit.Maybe.Count > 1) ? Txt.T(". Pick the type you have below it in the list.") : "");
 					this.FillList();
 					continue;
 				}
@@ -356,10 +356,10 @@ namespace ZoneTool
 			{
 				Directory.CreateDirectory(dir);
 				using (Bitmap b = this.Picture(from, to)) { b.Save(file, ImageFormat.Png); }
-				this.Log("Saved " + file);
-				MessageBox.Show(this, "Saved:\n" + file, this.Text);
+				this.Log(Txt.F("Saved {0}", file));
+				MessageBox.Show(this, Txt.F("Saved:\n{0}", file), this.Text);
 			}
-			catch (Exception ex) { MessageBox.Show(this, "Could not save: " + ex.Message, this.Text); }
+			catch (Exception ex) { MessageBox.Show(this, Txt.F("Could not save: {0}", ex.Message), this.Text); }
 		}
 
 		private Bitmap Picture(DateTime from, DateTime to)
@@ -370,7 +370,7 @@ namespace ZoneTool
 			{
 				g.FillRectangle(back, 0, 0, b.Width, b.Height);
 				g.DrawString(Cars.Current.Title, this.Big, ink, 8, 8);
-				string when = from.ToString("yyyy-MM-dd HH:mm:ss") + " to " + to.ToString("HH:mm:ss") + (this.IsDemo ? ", DEMO, invented values" : "") + ", " + AppInfo.Name;
+				string when = Txt.F("{0} to {1}{2}, {3}", from.ToString("yyyy-MM-dd HH:mm:ss"), to.ToString("HH:mm:ss"), this.IsDemo ? Txt.T(", DEMO, invented values") : "", AppInfo.Name);
 				g.DrawString(when, this.Font, sub, b.Width - 16 - g.MeasureString(when, this.Font).Width, 10);
 				this.painter.Draw(g, new Rectangle(0, 34, b.Width, b.Height - 34), this.shown, from, to, null);
 			}

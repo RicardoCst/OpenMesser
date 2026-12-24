@@ -36,22 +36,22 @@ namespace ZoneTool
 		private readonly TextBox module;
 
 		public LockForm(ITransport tr, bool isDemo, Action<string> log)
-			: base("Central locking (BSI)", new string[] { "Live values", "Locking test", "BSI and settings", "Car relocks itself?" }, isDemo, log)
+			: base(Txt.T("Central locking (BSI)"), new string[] { Txt.T("Live values"), Txt.T("Locking test"), Txt.T("BSI and settings"), Txt.T("Car relocks itself?") }, isDemo, log)
 		{
 			this.demo = isDemo ? new DemoLocks() : null;
 			this.tr = isDemo ? this.demo : tr;
-			if (isDemo) { this.AddDemoButtons(new string[] { "Demo: remote lock", "Demo: remote unlock", "Demo: key, left door" }, this.demo.Press); }
+			if (isDemo) { this.AddDemoButtons(new string[] { Txt.T("Demo: remote lock"), Txt.T("Demo: remote unlock"), Txt.T("Demo: key, left door") }, this.demo.Press); }
 			this.BuildLive(this.Pages[0]);
 			this.BuildTest(this.Pages[1]);
 			this.module = this.Box(this.Pages[2], 10, 10, 956, 544);
-			this.HelpPage(this.Pages[3], LockHelp.Text);
+			this.HelpPage(this.Pages[3], Txt.Lines(LockHelp.Text));
 			this.ShowModule();
 			this.ResetTest();
 		}
 
 		private void BuildLive(Panel p)
 		{
-			string[] heads = new string[] { "Remote and requests", "Orders and locks", "Doors and protection" };
+			string[] heads = new string[] { Txt.T("Remote and requests"), Txt.T("Orders and locks"), Txt.T("Doors and protection") };
 			for (int c = 0; c < 3; c++)
 			{
 				int x = 12 + c * 322;
@@ -64,46 +64,46 @@ namespace ZoneTool
 					this.cells[s.Index] = this.Cell(p, x + 164, y, 144, 22);
 				}
 			}
-			this.liveNote = this.Lbl("On the 1007, left and right door are the sliding doors. \"Info 2\" and \"info 3\" come from the switch inside the lock. Watch which one is on when that lock is shut.", 12, 312, 952, Theme.Sub);
+			this.liveNote = this.Lbl(Txt.T("On the 1007, left and right door are the sliding doors. \"Info 2\" and \"info 3\" come from the switch inside the lock. Watch which one is on when that lock is shut."), 12, 312, 952, Theme.Sub);
 			p.Controls.Add(this.liveNote);
-			this.Head(p, "Changes", 12, 336, 300);
+			this.Head(p, Txt.T("Changes"), 12, 336, 300);
 			this.events = this.Box(p, 10, 356, 956, 162);
-			Button save = this.Btn("Save recording (.csv)", 10, 526, 180, Theme.Card, Theme.Text);
+			Button save = this.Btn(Txt.T("Save recording (.csv)"), 10, 526, 180, Theme.Card, Theme.Text);
 			save.Click += delegate(object s, EventArgs e)
 			{
-				if (this.all.Count == 0) { MessageBox.Show(this, "Nothing recorded yet.", this.Text); return; }
+				if (this.all.Count == 0) { MessageBox.Show(this, Txt.T("Nothing recorded yet."), this.Text); return; }
 				this.SaveText("locking", "locking-recording", ".csv", LockCsv.Build(this.all));
 			};
 			p.Controls.Add(save);
-			p.Controls.Add(this.Lbl("Very short orders can fall between two readings. Don't leave this running: it keeps the car awake and drains the battery.", 204, 532, 762, Theme.Sub));
+			p.Controls.Add(this.Lbl(Txt.T("Very short orders can fall between two readings. Don't leave this running: it keeps the car awake and drains the battery."), 204, 532, 762, Theme.Sub));
 		}
 
 		private void BuildTest(Panel p)
 		{
-			Label intro = this.Lbl(LockHelp.Before, 12, 8, 950, Theme.Text);
+			Label intro = this.Lbl(Txt.T(LockHelp.Before), 12, 8, 950, Theme.Text);
 			intro.Height = 66;
 			p.Controls.Add(intro);
 			this.stepText = this.Lbl("", 12, 80, 950, Theme.Cyan);
 			this.stepText.Height = 24;
 			this.stepText.Font = this.Big;
 			p.Controls.Add(this.stepText);
-			this.start = this.Btn("Start this step", 12, 110, 150, Theme.Blue, Color.White);
+			this.start = this.Btn(Txt.T("Start this step"), 12, 110, 150, Theme.Blue, Color.White);
 			this.start.Click += delegate(object s, EventArgs e) { this.StartStep(); };
 			p.Controls.Add(this.start);
 			for (int i = 0; i < 2; i++)
 			{
 				bool open = i == 1;
-				this.ended[i] = this.Btn(open ? "Done: car is UNLOCKED" : "Done: car is LOCKED", 170 + i * 188, 110, 180, Theme.Blue, Color.White);
+				this.ended[i] = this.Btn(open ? Txt.T("Done: car is UNLOCKED") : Txt.T("Done: car is LOCKED"), 170 + i * 188, 110, 180, Theme.Blue, Color.White);
 				this.ended[i].Click += delegate(object s, EventArgs e) { this.FinishStep(open); };
 				p.Controls.Add(this.ended[i]);
 			}
-			this.skip = this.Btn("Skip step", 546, 110, 100, Theme.Card, Theme.Text);
-			this.skip.Click += delegate(object s, EventArgs e) { this.taking = null; this.Next("Step " + (this.step + 1) + " skipped."); };
+			this.skip = this.Btn(Txt.T("Skip step"), 546, 110, 100, Theme.Card, Theme.Text);
+			this.skip.Click += delegate(object s, EventArgs e) { this.taking = null; this.Next(Txt.F("Step {0} skipped.", this.step + 1)); };
 			p.Controls.Add(this.skip);
-			Button again = this.Btn("Start over", 654, 110, 100, Theme.Card, Theme.Text);
+			Button again = this.Btn(Txt.T("Start over"), 654, 110, 100, Theme.Card, Theme.Text);
 			again.Click += delegate(object s, EventArgs e) { this.ResetTest(); };
 			p.Controls.Add(again);
-			this.saveReport = this.Btn("Save report", 762, 110, 110, Theme.Card, Theme.Text);
+			this.saveReport = this.Btn(Txt.T("Save report"), 762, 110, 110, Theme.Card, Theme.Text);
 			this.saveReport.Click += delegate(object s, EventArgs e) { this.SaveText("locking", "locking-test", ".txt", this.report.Text); };
 			p.Controls.Add(this.saveReport);
 			this.testNote = this.Lbl("", 12, 146, 950, Theme.Amber);
@@ -144,14 +144,14 @@ namespace ZoneTool
 			foreach (LockSample s in news)
 			{
 				List<string> ch = this.changes.Add(s);
-				if (this.last == null) { this.Log("Locking, first reading: C8=" + Hex.ToStr(s.Raw, s.Raw.Length)); }
+				if (this.last == null) { this.Log(Txt.F("Locking, first reading: C8={0}", Hex.ToStr(s.Raw, s.Raw.Length))); }
 				this.last = s;
 				Keep(this.all, s);
 				if (ch.Count > 0)
 				{
 					string line = s.At.ToString("HH:mm:ss.fff") + "  " + string.Join(", ", ch.ToArray());
 					sb.AppendLine(line);
-					this.Log("Locking " + line);
+					this.Log(Txt.F("Locking {0}", line));
 				}
 				if (this.taking != null) { this.taking.Add(s); }
 			}
@@ -166,14 +166,14 @@ namespace ZoneTool
 			{
 				MappedLayout.Item it = this.last.Layout.Find(c.Key);
 				int? v = this.last.Get(c.Key);
-				ShowCell(c.Value, (it == null) ? "not sent" : LockSignal.Word(it.Param, v), it != null && it.Param.Len == 1 && v == 1);
+				ShowCell(c.Value, (it == null) ? Txt.T("not sent") : LockSignal.Word(it.Param, v), it != null && it.Param.Len == 1 && v == 1);
 			}
 		}
 
 		private void ShowModule()
 		{
-			this.module.Text = (this.IsDemo ? ("Demo mode: an invented BSI. Nothing here says anything about your car." + Environment.NewLine + Environment.NewLine) : "")
-				+ ((this.bsi == null) ? "Not read yet." : this.bsi.Describe());
+			this.module.Text = (this.IsDemo ? (Txt.F("Demo mode: an invented BSI. Nothing here says anything about your car.{0}{1}", Environment.NewLine, Environment.NewLine)) : "")
+				+ ((this.bsi == null) ? Txt.T("Not read yet.") : this.bsi.Describe());
 		}
 
 		// ---------------- guided test ----------------
@@ -191,7 +191,7 @@ namespace ZoneTool
 		private void ShowStep()
 		{
 			bool done = this.step >= LockTest.Steps.Length, on = this.taking != null;
-			this.stepText.Text = done ? "Test finished. The result is below." : ("Step " + (this.step + 1) + " of " + LockTest.Steps.Length + ": " + LockTest.Steps[this.step]);
+			this.stepText.Text = done ? Txt.T("Test finished. The result is below.") : (Txt.F("Step {0} of {1}: {2}", this.step + 1, LockTest.Steps.Length, Txt.T(LockTest.Steps[this.step])));
 			this.start.Enabled = !done && !on;
 			this.skip.Enabled = !done;
 			foreach (Button b in this.ended) { b.Enabled = on; }
@@ -223,17 +223,17 @@ namespace ZoneTool
 				this.ShowStep();
 				return;
 			}
-			this.Next("Step " + (this.step + 1) + " recorded.");
+			this.Next(Txt.F("Step {0} recorded.", this.step + 1));
 		}
 
 		private void Next(string note)
 		{
 			this.step++;
 			this.Note(note, Theme.Green);
-			this.report.Text = this.test.Report(this.bsi, this.IsDemo ? "DEMO, invented car" : "read from the car");
+			this.report.Text = this.test.Report(this.bsi, this.IsDemo ? Txt.T("DEMO, invented car") : Txt.T("read from the car"));
 			if (this.step >= LockTest.Steps.Length)
 			{
-				foreach (string f in this.test.Findings()) { this.Log("Locking test: " + f); }
+				foreach (string f in this.test.Findings()) { this.Log(Txt.F("Locking test: {0}", f)); }
 			}
 			this.ShowStep();
 		}
